@@ -1,7 +1,7 @@
 AWS Serverless Java Container makes it easy to run your Spring, Jersey, or Spark applications using AWS Lambda and Amazon API Gateway. The library defines a set of interfaces and abstract classes required to support other frameworks in the future.
 
 # Quick starts
-* **Spring** - `aws-serverless-java-container-spring`
+* **[[Spring|Quick-start---Spring]]** - `aws-serverless-java-container-spring`
 * **Jersey** - `aws-serverless-java-container-jersey`
 * **Spark** - `aws-serverless-java-container-spark`
 
