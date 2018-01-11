@@ -1,12 +1,135 @@
-AWS Serverless Java Container makes it easy to run your Spring, Jersey, or Spark applications using AWS Lambda and Amazon API Gateway. The library defines a set of interfaces and abstract classes required to support other frameworks in the future.
+AWS Serverless Java Container makes it easy to run your Spring, Jersey, or Spark applications using AWS Lambda and Amazon API Gateway. The library defines a set of interfaces and abstract classes required to support other frameworks in the future. Serverless Java Container starts each framework acting as a container, such as Tomcat, and translates API Gateway proxy events into the request format accepted by the underlying framework, such as an `HttpServletRequest` or `ContainerRequest`. HTTP responses from the frameworks are translated in the object structure API Gateway expects as a return value from Lambda.
 
 # Quick starts
 * **[[Spring|Quick-start---Spring]]** - `aws-serverless-java-container-spring`
-* **Jersey** - `aws-serverless-java-container-jersey`
-* **Spark** - `aws-serverless-java-container-spark`
+* **[[Spring Boot|Quick-start---Spring-Boot]]** - `aws-serverless-java-container-spring`
+* **[[Jersey|Quick-start---Jersey]]** - `aws-serverless-java-container-jersey`
+* **[[Spark|Quick-start---Spark]]** - `aws-serverless-java-container-spark`
 
 # How it works
 The primary purpose of the library is to act as a container; it receives events object from Lambda and translates them to a request object for the framework. Similarly, it translates responses from the framework into valid return values for API Gateway.
+
+# Lambda handler classes
+The framework can be used with both [POJO](https://docs.aws.amazon.com/lambda/latest/dg/java-handler-io-type-pojo.html) and [stream](https://docs.aws.amazon.com/lambda/latest/dg/java-handler-io-type-stream.html) handlers. For applications that leverage context values from custom authorizers, we recommend using a stream handler: The framework uses Jackson's `@JsonAnySetter`/Getter annotations to extract custom values from the authorizer context, the serializer included in AWS Lambda does not process annotated fields.
+
+This is the basic example of a stream handler using Jersey:
+
+```java
+public class StreamLambdaHandler implements RequestStreamHandler {
+    private final ResourceConfig jerseyApplication = new ResourceConfig()
+                                                             .packages("com.amazonaws.serverless.sample.jersey")
+                                                             .register(JacksonFeature.class);
+    private final JerseyLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler
+            = JerseyLambdaContainerHandler.getAwsProxyHandler(jerseyApplication);
+
+    @Override
+    public void handleRequest(InputStream inputStream, OutputStream outputStream, Context context)
+            throws IOException {
+
+        AwsProxyRequest request = LambdaContainerHandler.getObjectMapper().readValue(inputStream, AwsProxyRequest.class);
+
+        AwsProxyResponse resp = handler.proxy(request, context);
+
+        LambdaContainerHandler.getObjectMapper().writeValue(outputStream, resp);
+        // just in case it wasn't closed by the mapper
+        outputStream.close();
+    }
+}
+```
+
+The [**samples**](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples) directory in the repository contains a sample pet store application for each framework. All of the samples include a stream handler as well as a [SAM template](https://github.com/awslabs/serverless-application-model) for deployment.
+
+# Deploying the sample applications
+The [samples](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples) folder includes a simple pet store application implemented with each framework supported by this library. With each application, we have included its maven `pom.xml` file as well as a [SAM template](https://github.com/awslabs/serverless-application-model).
+
+* Using a shell, navigate to the folder for the sample application
+
+```bash
+$ cd ~/library-folder/samples/spark/pet-store
+```
+
+* In the root folder of the application, run the package command to build a jar
+
+```bash
+$ mvn package
+```
+
+* Once the build completes, use the [AWS CLI](https://aws.amazon.com/cli/) to pre-package the SAM template for deployment. You will need an S3 bucket in your deployment region for this step to work
+
+```bash
+$ aws cloudformation package --template-file sam.yaml --output-template-file output-sam.yaml --s3-bucket my-deployment-bucket
+```
+
+* The package step uploads your built jar to the deployment bucket and generates an output SAM template with the correct values. With the AWS CLI, run the deploy command to create a new CloudFormation stack for your API.
+
+```bash
+$ aws cloudformation deploy --template-file output-sam.yaml --stack-name MySampleStack --capabilities CAPABILITY_IAM 
+```
+
+* The deployed SAM template outputs the API endpoint you can use to test the sample app. Run the following command to extract the endpoint.
+
+```bash
+$ aws cloudformation describe-stacks --stack-name MySampleStack
+...
+"Outputs": [
+  {
+    "Description": "URL for application", 
+    "ExportName": "SparkPetStoreApi", 
+    "OutputKey": "SparkPetStoreApi", 
+    "OutputValue": "https://xxxxxxxxx.execute-api.xx-xxxx-x.amazonaws.com/Prod/pets"
+  }
+], 
+...
+```
+
+* With the output endpoint, run a curl command to test that your API is working as expected.
+
+```bash
+$ curl https://xxxxxxxxx.execute-api.xx-xxxx-x.amazonaws.com/Prod/pets?limit=2 | python -m json.tool
+[
+    {
+        "breed": "Dalmatian",
+        "dateOfBirth": 1126208154522,
+        "id": "9de24d7a-cdeb-41a9-ac9a-11bd501db728",
+        "name": "Jack"
+    },
+    {
+        "breed": "Jack Russell Terrier",
+        "dateOfBirth": 1375040154522,
+        "id": "1c49bb0e-a2bd-4807-b19f-6581f5fb79f7",
+        "name": "Lily"
+    }
+]
+```
+
+## Security and API Gateway context
+API Gateway supports authentication and authorization using IAM credentials ([SigV4](https://docs.aws.amazon.com/general/latest/gr/signature-version-4.html)) or bearer tokens via [Cognito User Pools](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-integrate-with-cognito.html) or [custom authorizers](https://docs.aws.amazon.com/apigateway/latest/developerguide/use-custom-authorizer.html).
+
+The library contains a default implementation of the SecurityContextWriter that supports API Gateway's proxy integration. The generated security context uses the API Gateway `$context` object to establish the request security context.
+
+For requests authorized via IAM credentials, all information about the user is available in the [`ApiGatewayRequestContext`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/model/ApiGatewayRequestContext.java) object and its `identity` property. Custom authorizer data, including any custom values, are stored in the [`ApiGatewayAuthorizerContext`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/model/ApiGatewayAuthorizerContext.java) object.
+
+Context information that are not part of the standard HTTP request, such as the Cognito identity or custom authorizer claims, are stored in request attributes by the [`RequestReader` object](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/servlet/AwsProxyHttpServletRequestReader.java#L38). From your implementations, you can access this data using the `getAttribute(String)` method of the request object. The example below extracts the API Gateway context property from the request and reads the "picture" value from the custom authorizer claims.
+
+```java
+get("/pets", (req, res) -> {
+    ApiGatewayRequestContext ctx = (ApiGatewayRequestContext)req.raw().getAttribute(API_GATEWAY_CONTEXT_PROPERTY);
+    ApiGatewayAuthorizerContext authCtx = ctx.getAuthorizer();
+    String picture = authCtx.getContextValue("picture");
+});
+```
+
+## Servlet filters
+You can register [`Filter`](https://docs.oracle.com/javaee/7/api/javax/servlet/Filter.html) implementations by implementing a `StartupsHandler` as defined in the `AwsLambdaServletContainerHandler` class. The `onStartup` methods receives a reference to the current `ServletContext`.
+
+```java
+handler.onStartup(c -> {
+    FilterRegistration.Dynamic registration = c.addFilter("CustomHeaderFilter", CustomHeaderFilter.class);
+    // update the registration to map to a path
+    registration.addMappingForUrlPatterns(EnumSet.of(DispatcherType.REQUEST), true, "/*");
+    // servlet name mappings are disabled and will throw an exception
+});
+```
 
 ## Event translation
 To translate incoming events, the library declares two abstract classes: The [`RequestReader`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/RequestReader.java) and the [`ResponseWriter`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/ResponseWriter.java). Both these classes use generic types for the input and output objects. Implementing libraries, such as the [Jersey one](https://github.com/awslabs/aws-serverless-java-container/tree/master/aws-serverless-java-container-jersey), extend these classes to support their types.
