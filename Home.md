@@ -131,6 +131,20 @@ handler.onStartup(c -> {
 });
 ```
 
+## Container configuration
+The library includes a `ContainerConfig` object. When the handler object is initialized, the config is set to its default values. You can change the configuration by retrieving the singleton config from the `LambdaContainerHandler` object.
+
+```java
+LambdaContainerHandler.getContainerConfig().setUseStageAsServletContext(true);
+```
+
+The configuration variables are:
+* **`serviceBasePath`** - The value of this propety tells the library whether the application is running under a base path. For example, you could have configured your API Gateway to have a `/orders/{proxy+}` and a `/catalog/{proxy+}` resource. Each resource is handled by a separate Lambda functions. For this reason, the application inside Lambda may not be aware of the fact that the `/orders` path exists. Use the `serviceBasePath` property in conjuction with the `stripBasePath` property to remove the `/orders` prefix when routing requests inside the application. Defaults to **`null`**.
+* **`stripBasePath`** - Tells the library to remove the base path specified in the `serviceBasePath` property before sending the HTTP request for routing to the underlying framework. Defaults to **`false`**.
+* **`uriEncoding`** - Specifies the charset to use when encoding uri components. Defaults to **`UTF-8`**.
+* **`consolidateCookieHeaders`** - API Gateway only supports a single header value per key. Some applications could return multiple `Set-Cookie` header in a response. This property tells the framework to group all of the values for the various `Set-Cookie` headers into a single `Set-Cookie` header separating them with `,`. Defaults to **`true`**.
+* **`useStageAsServletContext`** - Tells the framework to include the API Gateway stage path in the `HttpServletRequest` context path property. Defaults to **`false`**.
+
 ## Event translation
 To translate incoming events, the library declares two abstract classes: The [`RequestReader`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/RequestReader.java) and the [`ResponseWriter`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/ResponseWriter.java). Both these classes use generic types for the input and output objects. Implementing libraries, such as the [Jersey one](https://github.com/awslabs/aws-serverless-java-container/tree/master/aws-serverless-java-container-jersey), extend these classes to support their types.
 
