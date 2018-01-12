@@ -99,18 +99,10 @@ By default, Spring Boot projects include the `spring-boot-maven-plugin` and an e
             </executions>
         </plugin>
     </plugins>
-
 ```
 
 ## Spring profiles
-You can enable Spring Profiles (as defined with the `@Profile` annotation) in your application by retrieving a copy of the `ConfigurableEnvironment` object. In your code, use the `@Autowired` annotation to retrieve the configuration and then set the active profile from your methods.
-
-```java
-@Autowired
-private ConfigurableEnvironment env;
-...
-env.setActiveProfiles("someProfile");
-```
+You can enable Spring Profiles (as defined with the `@Profile` annotation) by using the `SpringBootLambdaContainerHandler.activateSpringProfiles(String...)` method. Behind the scenes, this method flags the SpringBoot application for re-initialization ands ets the `spring.profiles.active` environment property. See [`@Profile` documentation](http://docs.spring.io/spring/docs/current/javadoc-api/org/springframework/context/annotation/Profile.html) for details.
 
 # Publish your Lambda function
 You can follow the instructions in [AWS Lambda's documentation](http://docs.aws.amazon.com/lambda/latest/dg/lambda-java-how-to-create-deployment-package.html) on how to package your function for deployment.
