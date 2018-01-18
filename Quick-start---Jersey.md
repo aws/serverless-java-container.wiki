@@ -59,6 +59,9 @@ ResourceConfig app = new ResourceConfig()
             bindFactory(AwsProxyServletRequestFactory.class)
                 .to(HttpServletRequest.class)
                 .in(RequestScoped.class);
+            bindFactory(AwsProxyServletResponseFactory.class)
+                .to(HttpServletResponse.class)
+                .in(RequestScoped.class);
             bindFactory(AwsProxyServletContextFactory.class)
                 .to(ServletContext.class)
                 .in(RequestScoped.class);
@@ -66,7 +69,7 @@ ResourceConfig app = new ResourceConfig()
     });
 ```
 
-Once the factory is registered, you can receive `HttpServletRequest` and `ServletContext` objects in your methods using the `@Context` annotation.
+Once the factory is registered, you can receive `HttpServletRequest`, `HttpServletResponse`, and `ServletContext` objects in your methods using the `@Context` annotation.
 
 ```java
 @Path("/my-servlet") @GET
