@@ -107,7 +107,33 @@ API Gateway supports authentication and authorization using IAM credentials ([Si
 
 The library contains a default implementation of the SecurityContextWriter that supports API Gateway's proxy integration. The generated security context uses the API Gateway `$context` object to establish the request security context.
 
-For requests authorized via IAM credentials, all information about the user is available in the [`ApiGatewayRequestContext`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/model/ApiGatewayRequestContext.java) object and its `identity` property. Custom authorizer data, including any custom values, are stored in the [`ApiGatewayAuthorizerContext`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/model/ApiGatewayAuthorizerContext.java) object.
+The [`Principal`](https://docs.oracle.com/javase/8/docs/api/java/security/Principal.html) object is populated for all requests in the `SecurityContext` and can be retrieved from the `ServletRequests` and Jersey's `ContainerRequest` or injected in an object.
+
+With Jersey, you can inject the `SecurityContext` using the `@Context` annotation.
+```java
+@Path("/test") @GET
+public String testPrincipal(@Context SecurityContext securityContext) {
+    Principal principal = securityContext.getUserPrincipal();
+
+    // the possible values for the authentication scheme are 
+    // 1. CUSTOM_AUTHORIZER
+    // 2. COGNITO_USER_POOL
+    // 3. AWS_IAM
+    // These are defined as constants in the AwsProxySecurityContext object
+    String authScheme = securityContext.getAuthenticationScheme();
+}
+```
+
+For servlet-based implementations such as Spring and Spark, you can retrieve the principal from the `HttpServletRequest` object using the `getUserPrincipal()` method.
+```java
+@RequestMapping(path = "/test", method=RequestMethod.GET)
+public String test(HttpServletRequest request, ServletResponse response) {
+    Principal principal = request.getUserPrincipal();
+    return "Hello, " + principal.getName() + "!";
+}
+```
+
+Behind the scenes, for requests authorized via IAM credentials, all information about the user is available in the [`ApiGatewayRequestContext`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/model/ApiGatewayRequestContext.java) object and its `identity` property. Custom authorizer data, including any custom values, are stored in the [`ApiGatewayAuthorizerContext`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/model/ApiGatewayAuthorizerContext.java) object.
 
 Context information that are not part of the standard HTTP request, such as the Cognito identity or custom authorizer claims, are stored in request attributes by the [`RequestReader` object](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/servlet/AwsProxyHttpServletRequestReader.java#L38). From your implementations, you can access this data using the `getAttribute(String)` method of the request object. The example below extracts the API Gateway context property from the request and reads the "picture" value from the custom authorizer claims.
 
@@ -130,6 +156,9 @@ handler.onStartup(c -> {
     // servlet name mappings are disabled and will throw an exception
 });
 ```
+
+## Request logging
+The Serverless Java Container library can log requests to the function's CloudWatch log stream. To format the log for each request, the library relies on implementations of the [`LogFormatter` interface](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/LogFormatter.java). By default, we include an implementation of the interface that generates [Apache combined logs](https://httpd.apache.org/docs/2.4/logs.html). The object is instantiated automatically by the servlet implementation of the library. You can override the formatter to create your own custom log lines using the `setLogFormatter( )` method of the `ContainerHandler` class of your choice.
 
 ## Container configuration
 The library includes a `ContainerConfig` object. When the handler object is initialized, the config is set to its default values. You can change the configuration by retrieving the singleton config from the `LambdaContainerHandler` object.
