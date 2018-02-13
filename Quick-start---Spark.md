@@ -26,30 +26,24 @@ On the first run, the `handleRequest` method initializes the `handler` object an
 
 ```java
 public class StreamLambdaHandler implements RequestStreamHandler {
-    private boolean isInitialized = false;
-    private SparkLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler;
-    private Logger log = LoggerFactory.getLogger(StreamLambdaHandler.class);
+    private static SparkLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler;
+    static {
+        try {
+            handler = SparkLambdaContainerHandler.getAwsProxyHandler();
+            SparkResources.defineResources();
+            Spark.awaitInitialization();
+        } catch (ContainerInitializationException e) {
+            // if we fail here. We re-throw the exception to force another cold start
+            e.printStackTrace();
+            throw new RuntimeException("Could not initialize Spark container", e);
+        }
+    }
 
     @Override
     public void handleRequest(InputStream inputStream, OutputStream outputStream, Context context)
             throws IOException {
-        if (!isInitialized) {
-            isInitialized = true;
-            try {
-                handler = SparkLambdaContainerHandler.getAwsProxyHandler();
-                SparkResources.defineResources();
-                Spark.awaitInitialization();
-            } catch (ContainerInitializationException e) {
-                log.error("Cannot initialize Spark application", e);
-                return;
-            }
-        }
+        handler.proxyStream(inputStream, outputStream, context);
 
-        AwsProxyRequest request = LambdaContainerHandler.getObjectMapper().readValue(inputStream, AwsProxyRequest.class);
-
-        AwsProxyResponse resp = handler.proxy(request, context);
-
-        LambdaContainerHandler.getObjectMapper().writeValue(outputStream, resp);
         // just in case it wasn't closed by the mapper
         outputStream.close();
     }

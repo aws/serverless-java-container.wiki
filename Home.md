@@ -10,32 +10,30 @@ AWS Serverless Java Container makes it easy to run your Spring, Jersey, or Spark
 The primary purpose of the library is to act as a container; it receives events object from Lambda and translates them to a request object for the framework. Similarly, it translates responses from the framework into valid return values for API Gateway.
 
 # Lambda handler classes
-The framework can be used with both [POJO](https://docs.aws.amazon.com/lambda/latest/dg/java-handler-io-type-pojo.html) and [stream](https://docs.aws.amazon.com/lambda/latest/dg/java-handler-io-type-stream.html) handlers. For applications that leverage context values from custom authorizers, we recommend using a stream handler: The framework uses Jackson's `@JsonAnySetter`/Getter annotations to extract custom values from the authorizer context, the serializer included in AWS Lambda does not process annotated fields.
+The framework can be used with both [POJO](https://docs.aws.amazon.com/lambda/latest/dg/java-handler-io-type-pojo.html) and [stream](https://docs.aws.amazon.com/lambda/latest/dg/java-handler-io-type-stream.html) handlers. For applications that leverage context values from custom authorizers, we recommend using a stream handler: The framework uses Jackson's `@JsonAnySetter`/Getter annotations to extract custom values from the authorizer context, the serializer included in AWS Lambda does not process annotated fields. In all our samples, we use the `RequestStreamHandler` interface and the `proxyStream` method of the Serverless Java Container library. With a POJO-based handler, you can use the `proxy` method of the handler object directly.
 
 This is the basic example of a stream handler using Jersey:
 
 ```java
 public class StreamLambdaHandler implements RequestStreamHandler {
-    private final ResourceConfig jerseyApplication = new ResourceConfig()
+    private static final ResourceConfig jerseyApplication = new ResourceConfig()
                                                              .packages("com.amazonaws.serverless.sample.jersey")
                                                              .register(JacksonFeature.class);
-    private final JerseyLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler
+    private static final JerseyLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler
             = JerseyLambdaContainerHandler.getAwsProxyHandler(jerseyApplication);
 
     @Override
     public void handleRequest(InputStream inputStream, OutputStream outputStream, Context context)
             throws IOException {
+        handler.proxyStream(inputStream, outputStream, context);
 
-        AwsProxyRequest request = LambdaContainerHandler.getObjectMapper().readValue(inputStream, AwsProxyRequest.class);
-
-        AwsProxyResponse resp = handler.proxy(request, context);
-
-        LambdaContainerHandler.getObjectMapper().writeValue(outputStream, resp);
         // just in case it wasn't closed by the mapper
         outputStream.close();
     }
 }
 ```
+
+In the example above, and all other sample applications, the main `LambdaContainerHandler` is declared in a static block as a class member. This is because static variables are initialized with the runtime (the JVM) as AWS Lambda launches our function, which gives us better performance.
 
 The [**samples**](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples) directory in the repository contains a sample pet store application for each framework. All of the samples include a stream handler as well as a [SAM template](https://github.com/awslabs/serverless-application-model) for deployment.
 

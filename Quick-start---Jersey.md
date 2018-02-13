@@ -20,25 +20,21 @@ In your application package declare a new class that implements Lambda's `Reques
 
 The next step is to declare the container handler object. The library exposes a utility static method that configures a `JerseyLambdaContainerHandler` object for AWS proxy events. The method receives an initialized `ResourceConfig` object. The handler object should be declared as a class property and be static. By doing this, Lambda will re-use the instance for subsequent requests. 
 
-The `handleRequest` method of the class can use the `handler` object we declared in the previous step to send requests to the Spring application.
+The `handleRequest` method of the class can use the `handler` object we declared in the previous step to send requests to the Jersey application.
 
 ```java
 public class StreamLambdaHandler implements RequestStreamHandler {
-    private final ResourceConfig jerseyApplication = new ResourceConfig()
+    private static final ResourceConfig jerseyApplication = new ResourceConfig()
                                                              .packages("com.amazonaws.serverless.sample.jersey")
                                                              .register(JacksonFeature.class);
-    private final JerseyLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler
+    private static final JerseyLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler
             = JerseyLambdaContainerHandler.getAwsProxyHandler(jerseyApplication);
 
     @Override
     public void handleRequest(InputStream inputStream, OutputStream outputStream, Context context)
             throws IOException {
+        handler.proxyStream(inputStream, outputStream, context);
 
-        AwsProxyRequest request = LambdaContainerHandler.getObjectMapper().readValue(inputStream, AwsProxyRequest.class);
-
-        AwsProxyResponse resp = handler.proxy(request, context);
-
-        LambdaContainerHandler.getObjectMapper().writeValue(outputStream, resp);
         // just in case it wasn't closed by the mapper
         outputStream.close();
     }
