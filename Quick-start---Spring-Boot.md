@@ -2,7 +2,20 @@ You can use the `aws-serverless-java-container` library to run a Spring Boot app
 
 In the repository we have included a [sample Spring Boot application](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples/springboot/pet-store) to get you started.
 
-# Import dependencies
+# Maven archetype
+You can quickly create a new serverless Spring Boot application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-springboot-archetype`;
+
+```bash
+mvn archetype:generate -DarchetypeGroupId=com.amazonaws.serverless.archetypes -DarchetypeArtifactId=aws-serverless-springboot-archetype -DarchetypeVersion=1.0 -DgroupId=my.service.package -DartifactId=my-service -Dversion=1.0-SNAPSHOT
+```
+
+The archetype sets up a new maven project. The `pom.xml` includes the dependencies you will need to build a basic Spring Boot API. The application is based on the `spring-boot-starter-web`. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; an `Application` class that defines a basic Spring Boot application; a `controller` package with a `/ping` resource; and a set of unit tests that exercise the application. 
+
+The project also includes a file called `sam.yaml`. This is a [SAM template](https://github.com/awslabs/serverless-application-model) that you can use to quickly test your application in local or deploy it to AWS. **Open the `README.md` file** in the project root folder for instructions on how to use [SAM Local](https://github.com/awslabs/aws-sam-local) to run your Serverless API or deploy it to AWS.
+
+# Manual setup / Converting existing projects
+
+## 1. Import dependencies
 The first step is to import the Spring implementation of the library:
 
 ```xml
@@ -15,7 +28,7 @@ The first step is to import the Spring implementation of the library:
 
 This will automatically also import the `aws-serverless-java-container-core` and `aws-lambda-java-core` libraries.
 
-# Create the Lambda handler
+## 2. Create the Lambda handler
 In your application package declare a new class that implements Lambda's `RequestStreamHandler` interface. If you have configured API Gateway with a proxy integration, you can use the built-in POJOs `AwsProxyRequest` and `AwsProxyResponse`.
 
 The next step is to declare the container handler object. The library exposes a utility static method that configures a `SpringBootLambdaContainerHandler` object for AWS proxy events. The method receives a class annotated with Spring Boot's `@SpringBootApplication`. The object should be declared as a class property and be static. By doing this, Lambda will re-use the instance for subsequent requests. 
@@ -63,7 +76,7 @@ public class Application extends SpringBootServletInitializer {
 }
 ```
 
-# Packaging the application
+## 3. Packaging the application
 
 By default, Spring Boot projects include the `spring-boot-maven-plugin` and an embedded Tomcat application server. To package the Spring Boot application for AWS Lambda, we do not need the Spring Boot maven plugin and we can configure the shade plugin to exclude the embedded Tomcat - the serverless-java-container library takes its place.
 
@@ -96,8 +109,8 @@ By default, Spring Boot projects include the `spring-boot-maven-plugin` and an e
     </plugins>
 ```
 
-## Spring profiles
-You can enable Spring Profiles (as defined with the `@Profile` annotation) by using the `SpringBootLambdaContainerHandler.activateSpringProfiles(String...)` method. Behind the scenes, this method flags the SpringBoot application for re-initialization ands ets the `spring.profiles.active` environment property. See [`@Profile` documentation](http://docs.spring.io/spring/docs/current/javadoc-api/org/springframework/context/annotation/Profile.html) for details.
-
-# Publish your Lambda function
+## 4. Publish your Lambda function
 You can follow the instructions in [AWS Lambda's documentation](http://docs.aws.amazon.com/lambda/latest/dg/lambda-java-how-to-create-deployment-package.html) on how to package your function for deployment.
+
+# Spring profiles
+You can enable Spring Profiles (as defined with the `@Profile` annotation) by using the `SpringBootLambdaContainerHandler.activateSpringProfiles(String...)` method. Behind the scenes, this method flags the SpringBoot application for re-initialization ands ets the `spring.profiles.active` environment property. See [`@Profile` documentation](http://docs.spring.io/spring/docs/current/javadoc-api/org/springframework/context/annotation/Profile.html) for details.
