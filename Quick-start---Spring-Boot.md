@@ -31,6 +31,8 @@ The first step is to import the Spring implementation of the library:
 
 This will automatically also import the `aws-serverless-java-container-core` and `aws-lambda-java-core` libraries.
 
+Dependency injection with Spring can have a significant impact on your function's cold start time. To address this, you can include the `spring-context-indexer` dependency to generate a [list of candidate components at compile time](https://docs.spring.io/spring/docs/current/spring-framework-reference/core.html#beans-scanning-index).
+
 ## 2. Create the Lambda handler
 In your application package declare a new class that implements Lambda's `RequestStreamHandler` interface. If you have configured API Gateway with a proxy integration, you can use the built-in POJOs `AwsProxyRequest` and `AwsProxyResponse`.
 
