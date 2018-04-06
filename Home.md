@@ -155,6 +155,15 @@ handler.onStartup(c -> {
 });
 ```
 
+## Custom domain names
+When using this framework with a custom domain name, you need to explicitly enable the domain name in the `ContainerConfig` object.
+
+```java
+LambdaContainerHandler.getContainerConfig().addCustomDomain("api.myserver.com");
+```
+
+Unless the custom domain name is explicitly enabled, the `getServerName()` method of the `HttpServletRequest` object will return the default API Gateway domain.
+
 ## Request logging
 The Serverless Java Container library can log requests to the function's CloudWatch log stream. To format the log for each request, the library relies on implementations of the [`LogFormatter` interface](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/LogFormatter.java). By default, we include an implementation of the interface that generates [Apache combined logs](https://httpd.apache.org/docs/2.4/logs.html). The object is instantiated automatically by the servlet implementation of the library. You can override the formatter to create your own custom log lines using the `setLogFormatter( )` method of the `ContainerHandler` class of your choice.
 
@@ -171,6 +180,8 @@ The configuration variables are:
 * **`uriEncoding`** - Specifies the charset to use when encoding uri components. Defaults to **`UTF-8`**.
 * **`consolidateCookieHeaders`** - API Gateway only supports a single header value per key. Some applications could return multiple `Set-Cookie` header in a response. This property tells the framework to group all of the values for the various `Set-Cookie` headers into a single `Set-Cookie` header separating them with `,`. Defaults to **`true`**.
 * **`useStageAsServletContext`** - Tells the framework to include the API Gateway stage path in the `HttpServletRequest` context path property. Defaults to **`false`**.
+* **`addValidPath`** - Adds a supported base path to the container. This can be used for API Gateway custom domain base path mappings.
+* **`addCustomDomainName`** - Adds a supported custom domain name. Domain names need to be explicitly enabled for the `getServerName()` method to return the correct address.
 
 ## Event translation
 To translate incoming events, the library declares two abstract classes: The [`RequestReader`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/RequestReader.java) and the [`ResponseWriter`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/ResponseWriter.java). Both these classes use generic types for the input and output objects. Implementing libraries, such as the [Jersey one](https://github.com/awslabs/aws-serverless-java-container/tree/master/aws-serverless-java-container-jersey), extend these classes to support their types.

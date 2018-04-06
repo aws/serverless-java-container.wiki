@@ -9,7 +9,7 @@ You can quickly create a new serverless Spring Boot application using our Maven 
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-springboot-archetype \
-       -DarchetypeVersion=1.0.2 
+       -DarchetypeVersion=1.1 
 ```
 
 The archetype sets up a new maven project. The `pom.xml` includes the dependencies you will need to build a basic Spring Boot API. The application is based on the `spring-boot-starter-web`. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; an `Application` class that defines a basic Spring Boot application; a `controller` package with a `/ping` resource; and a set of unit tests that exercise the application. 
@@ -25,7 +25,7 @@ The first step is to import the Spring implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-spring</artifactId>
-    <version>[0.8,)</version>
+    <version>1.1</version>
 </dependency>
 ```
 
@@ -118,4 +118,22 @@ By default, Spring Boot projects include the `spring-boot-maven-plugin` and an e
 You can follow the instructions in [AWS Lambda's documentation](http://docs.aws.amazon.com/lambda/latest/dg/lambda-java-how-to-create-deployment-package.html) on how to package your function for deployment.
 
 # Spring profiles
-You can enable Spring Profiles (as defined with the `@Profile` annotation) by using the `SpringBootLambdaContainerHandler.activateSpringProfiles(String...)` method. Behind the scenes, this method flags the SpringBoot application for re-initialization ands ets the `spring.profiles.active` environment property. See [`@Profile` documentation](http://docs.spring.io/spring/docs/current/javadoc-api/org/springframework/context/annotation/Profile.html) for details.
+There are two ways to activate Spring Profiles (as defined with the `@Profile` annotation). We recommend using the static initializer that receives a list of profiles. The Serverless Java Container framework takes care of setting the profile and initializing the application at once.
+
+```java
+public class StreamLambdaHandler implements RequestStreamHandler {
+    private static SpringBootLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler;
+    static {
+        try {
+            handler = SpringBootLambdaContainerHandler.getAwsProxyHandler(Application.class, "profile-1", "profile-2");
+        } catch (ContainerInitializationException e) {
+            // if we fail here. We re-throw the exception to force another cold start
+            e.printStackTrace();
+            throw new RuntimeException("Could not initialize Spring Boot application", e);
+        }
+    }
+    ...
+}
+```
+
+If you need to reload profiles at runtime, you can use the `SpringBootLambdaContainerHandler.activateSpringProfiles(String...)` method - **be aware that this operation causes the entire application context to reload, making the following request slower.** See [`@Profile` documentation](http://docs.spring.io/spring/docs/current/javadoc-api/org/springframework/context/annotation/Profile.html) for details.
