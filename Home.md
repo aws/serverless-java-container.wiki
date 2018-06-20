@@ -182,6 +182,8 @@ The configuration variables are:
 * **`useStageAsServletContext`** - Tells the framework to include the API Gateway stage path in the `HttpServletRequest` context path property. Defaults to **`false`**.
 * **`addValidPath`** - Adds a supported base path to the container. This can be used for API Gateway custom domain base path mappings.
 * **`addCustomDomainName`** - Adds a supported custom domain name. Domain names need to be explicitly enabled for the `getServerName()` method to return the correct address.
+* **`enableLocalhost`** - Enables localhost as a valid domain name for the API. This option enables local testing with the [`SAM CLI`](https://github.com/awslabs/aws-sam-cli) for APIs that use a custom domain name when deployed to AWS.
+* **`setQueryStringCaseSensitive`** - Configures case sensitivity when looking up query string parameter names. Defaults to **`false`**. 
 
 ## Event translation
 To translate incoming events, the library declares two abstract classes: The [`RequestReader`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/RequestReader.java) and the [`ResponseWriter`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/ResponseWriter.java). Both these classes use generic types for the input and output objects. Implementing libraries, such as the [Jersey one](https://github.com/awslabs/aws-serverless-java-container/tree/master/aws-serverless-java-container-jersey), extend these classes to support their types.
