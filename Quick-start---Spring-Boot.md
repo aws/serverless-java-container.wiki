@@ -114,6 +114,56 @@ By default, Spring Boot projects include the `spring-boot-maven-plugin` and an e
     </plugins>
 ```
 
+# Optimizing cold start times
+Spring relies heavily on introspection to discover resources, beans, and wire your application together. Introspection can be CPU-intensive and contributes to the cold start time of a Java application. There are a number of optimization we can make in our Spring application to minimize cold start times in Lambda.
+
+## Static handlers
+In our examples above, the `SpringLambdaContainerHandler` is declared as a static variable in the `RequestStreamHandler` implementation and initialized in a static block. This means Lambda executes the code as it starts the JVM, givig you better performance out of the gate.
+
+```java
+private static SpringLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler;
+static {
+    try {
+        handler = SpringLambdaContainerHandler.getAwsProxyHandler(PetStoreSpringAppConfig.class);
+    } catch (ContainerInitializationException e) {
+        // if we fail here. We re-throw the exception to force another cold start
+        e.printStackTrace();
+        throw new RuntimeException("Could not initialize Spring framework", e);
+    }
+}
+```
+
+## Avoid component scan
+The Spring `@ComponentScan` annotation can receive a package and automatically scans all of the classes in the package for Spring-related configuration, resources, and beans. While this comes very handy during development, when classes are changing frequently, it forces the Spring framework to perform the notoriously heavy operation of discovering all of the necessary classes at is starts. Before deploying your application to AWS Lambda, you should consider switching from the `@ComponentScan` annotation to direct `@Import` of your classes.
+
+```java
+@Configuration
+@Import({ PetsController.class })
+public class PetStoreSpringAppConfig {
+    ...
+}
+```
+
+Starting the `SpringLambdaContainerHandler` with the `PetStoreAppConfig` class above, allows Spring to introspect only the classes you declared in your `@Import` statement - which are also already loaded by the JMV - thus avoiding the heavy task of scanning an entire package.
+
+## Avoid relationship autowiring
+The Spring container can automatically wire relationships between collaboration beans using introspection of the bean classes. This eliminates the need to explicitly specify the relationships as properties or constructor arguments within the application configuration metadata.
+
+Instead, use the `@Autowired` annotation to load the bean from a class you previously declared in your `@Import` annotation.
+
+## Avoiding Constructor Injection by Name
+To associate parameter names with their respective bean, Spring requires the to be compiled with the debug flag enabled. Spring caches the relationship on disk, which causes significant I/O time penalty. Use the `@ConstructorProperties` annotation instead.
+
+```java
+public class Pet {
+  @ConstructorProperties({"name", "breed"})
+  public Pet(String name, String breed) {
+    this.name = name;
+    this.breed = synopsis;
+  }
+}
+````
+
 ## 4. Publish your Lambda function
 You can follow the instructions in [AWS Lambda's documentation](http://docs.aws.amazon.com/lambda/latest/dg/lambda-java-how-to-create-deployment-package.html) on how to package your function for deployment.
 
