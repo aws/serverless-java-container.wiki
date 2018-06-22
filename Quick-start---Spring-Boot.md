@@ -9,7 +9,7 @@ You can quickly create a new serverless Spring Boot application using our Maven 
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-springboot-archetype \
-       -DarchetypeVersion=1.1.2
+       -DarchetypeVersion=1.1.3
 ```
 
 The archetype sets up a new maven project. The `pom.xml` includes the dependencies you will need to build a basic Spring Boot API. The application is based on the `spring-boot-starter-web`. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; an `Application` class that defines a basic Spring Boot application; a `controller` package with a `/ping` resource; and a set of unit tests that exercise the application. 
@@ -118,7 +118,7 @@ By default, Spring Boot projects include the `spring-boot-maven-plugin` and an e
 Spring relies heavily on introspection to discover resources, beans, and wire your application together. Introspection can be CPU-intensive and contributes to the cold start time of a Java application. There are a number of optimization we can make in our Spring application to minimize cold start times in Lambda.
 
 ## Static handlers
-In our examples above, the `SpringLambdaContainerHandler` is declared as a static variable in the `RequestStreamHandler` implementation and initialized in a static block. This means Lambda executes the code as it starts the JVM, givig you better performance out of the gate.
+In our examples above, the `SpringLambdaContainerHandler` is declared as a static variable in the `RequestStreamHandler` implementation and initialized in a static block. This means Lambda executes the code as it starts the JVM, giving you better performance out of the gate.
 
 ```java
 private static SpringLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler;
