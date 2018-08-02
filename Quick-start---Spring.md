@@ -9,7 +9,7 @@ You can quickly create a new serverless Spring application using our Maven arche
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \ 
        -DarchetypeArtifactId=aws-serverless-spring-archetype \
-       -DarchetypeVersion=1.1.3
+       -DarchetypeVersion=1.1.4
 ```
 
 The archetype sets up a new maven project. The `pom.xml` includes the dependencies you will need to build a basic Spring API. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; a `SpringApiConfig` class that defines a basic Spring application; a `controller` package with a `/ping` resource; and a set of unit tests that exercise the application. 
