@@ -68,7 +68,7 @@ In our sample application The `PetStoreSpringAppConfig` class contains the confi
 
 ```java
 @Configuration
-@ComponentScan("com.amazonaws.serverless.sample.spring")
+@Import({ PetsController.class })
 public class PetStoreSpringAppConfig {
 }
 ```
@@ -129,7 +129,7 @@ public class PetStoreSpringAppConfig {
 }
 ```
 
-Starting the `SpringLambdaContainerHandler` with the `PetStoreAppConfig` class above, allows Spring to introspect only the classes you declared in your `@Import` statement - which are also already loaded by the JMV - thus avoiding the heavy task of scanning an entire package.
+Starting the `SpringLambdaContainerHandler` with the `PetStoreAppConfig` class above, allows Spring to introspect only the classes you declared in your `@Import` statement - which are also already loaded by the JVM - thus avoiding the heavy task of scanning an entire package.
 
 ## Avoid relationship autowiring
 The Spring container can automatically wire relationships between collaboration beans using introspection of the bean classes. This eliminates the need to explicitly specify the relationships as properties or constructor arguments within the application configuration metadata.
