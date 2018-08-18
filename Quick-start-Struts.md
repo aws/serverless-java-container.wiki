@@ -1,6 +1,6 @@
 You can use the `aws-serverless-java-container` library to run a Apache Struts2 based application in AWS Lambda. You can use the library within your Lambda handler to load your Struts application and proxy events to it.
 
-# Manual setup / Converting existing projects
+# Setup
 
 ## 1. Import dependencies
 The first step is to import the Struts2 implementation of the library:
@@ -19,8 +19,8 @@ This will automatically also import the `aws-serverless-java-container-core` and
 
 You can follow the instructions in [AWS Lambda's documentation](http://docs.aws.amazon.com/lambda/latest/dg/lambda-java-how-to-create-deployment-package.html) on how to package your function for deployment.
 
-Using Struts2 plugins can end into problems when you bundle your projects withe Shade plugin to an Uber JAR because of conflicting struts-plugin.xml file in each plugin jar file.
-The recommended way for Apache Struts would be creating an .zip deployment file with the maven-assembly-plugin.
+Using Struts2 plugins can end into problems when you bundle your projects with the Maven Shade plugin to an Uber JAR because of conflicting struts-plugin.xml file in each plugin jar file.
+The recommended way for Apache Struts would be creating an **.zip** deployment file with the **maven-assembly-plugin**.
 
 ```xml
     <build>
