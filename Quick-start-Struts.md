@@ -1,4 +1,4 @@
-You can use the `aws-serverless-java-container` library to run a Apache Struts2 based application in AWS Lambda. You can use the library within your Lambda handler to load your Struts application and proxy events to it.
+You can use the `aws-serverless-java-container` library to run a [Apache Struts2](http://struts.apache.org/) based application in AWS Lambda. You can use the library within your Lambda handler to load your Struts application and proxy events to it.
 
 # Setup
 
