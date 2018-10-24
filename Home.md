@@ -5,7 +5,7 @@ AWS Serverless Java Container makes it easy to run your Spring, Jersey, or Spark
 * **[[Spring Boot|Quick-start---Spring-Boot]]** - `aws-serverless-java-container-spring`
 * **[[Jersey|Quick-start---Jersey]]** - `aws-serverless-java-container-jersey`
 * **[[Spark|Quick-start---Spark]]** - `aws-serverless-java-container-spark`
-* **[[Spark|Quick-start---Struts]]** - `aws-serverless-java-container-struts2`
+* **[[Struts2|Quick-start---Struts]]** - `aws-serverless-java-container-struts2`
 
 # How it works
 The primary purpose of the library is to act as a container; it receives events object from Lambda and translates them to a request object for the framework. Similarly, it translates responses from the framework into valid return values for API Gateway.
