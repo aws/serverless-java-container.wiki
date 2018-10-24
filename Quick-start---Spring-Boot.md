@@ -9,7 +9,7 @@ You can quickly create a new serverless Spring Boot application using our Maven 
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-springboot-archetype \
-       -DarchetypeVersion=1.1.4
+       -DarchetypeVersion=1.2
 ```
 
 The archetype sets up a new maven project. The `pom.xml` includes the dependencies you will need to build a basic Spring Boot API. The application is based on the `spring-boot-starter-web`. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; an `Application` class that defines a basic Spring Boot application; a `controller` package with a `/ping` resource; and a set of unit tests that exercise the application. 
@@ -25,7 +25,7 @@ The first step is to import the Spring implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-spring</artifactId>
-    <version>1.1</version>
+    <version>1.2</version>
 </dependency>
 ```
 
@@ -57,9 +57,6 @@ public class StreamLambdaHandler implements RequestStreamHandler {
     public void handleRequest(InputStream inputStream, OutputStream outputStream, Context context)
             throws IOException {
         handler.proxyStream(inputStream, outputStream, context);
-
-        // just in case it wasn't closed by the mapper
-        outputStream.close();
     }
 }
 ```

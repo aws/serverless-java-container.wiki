@@ -1,6 +1,20 @@
 You can use the `aws-serverless-java-container` library to run a [Apache Struts2](http://struts.apache.org/) based application in AWS Lambda. You can use the library within your Lambda handler to load your Struts application and proxy events to it.
 
-# Setup
+# Maven archetype
+You can quickly create a new serverless Struts2 application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-struts2-archetype`;
+
+```bash
+mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
+       -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
+       -DarchetypeArtifactId=aws-serverless-struts2-archetype \
+       -DarchetypeVersion=1.2
+```
+
+The archetype sets up a new maven project. The `pom.xml` includes the dependencies you will need to build a basic Struts API that can consume and product JSON data. The generated code includes an `actions` package with a `/ping` resource; and a set of unit tests that exercise the application. 
+
+The project also includes a file called `sam.yaml`. This is a [SAM template](https://github.com/awslabs/serverless-application-model) that you can use to quickly test your application in local or deploy it to AWS. **Open the `README.md` file** in the project root folder for instructions on how to use [SAM Local](https://github.com/awslabs/aws-sam-local) to run your Serverless API or deploy it to AWS.
+
+# Manual setup / Converting existing projects
 
 ## 1. Import dependencies
 The first step is to import the Struts2 implementation of the library:
@@ -19,8 +33,8 @@ This will automatically also import the `aws-serverless-java-container-core` and
 
 You can follow the instructions in [AWS Lambda's documentation](http://docs.aws.amazon.com/lambda/latest/dg/lambda-java-how-to-create-deployment-package.html) on how to package your function for deployment.
 
-Using Struts2 plugins can end into problems when you bundle your projects with the Maven Shade plugin to an Uber JAR because of conflicting struts-plugin.xml file in each plugin jar file.
-The recommended way for Apache Struts would be creating an **.zip** deployment file with the **maven-assembly-plugin**.
+Using Struts2 plugins can end into problems when you bundle your projects with the Maven Shade plugin to an Uber JAR because of conflicting `struts-plugin.xml` file in each plugin jar file.
+The recommended way for Apache Struts would be creating a `**.zip**` deployment file with the `**maven-assembly-plugin**`.
 
 ```xml
     <build>

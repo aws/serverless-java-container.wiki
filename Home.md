@@ -5,6 +5,7 @@ AWS Serverless Java Container makes it easy to run your Spring, Jersey, or Spark
 * **[[Spring Boot|Quick-start---Spring-Boot]]** - `aws-serverless-java-container-spring`
 * **[[Jersey|Quick-start---Jersey]]** - `aws-serverless-java-container-jersey`
 * **[[Spark|Quick-start---Spark]]** - `aws-serverless-java-container-spark`
+* **[[Spark|Quick-start---Struts]]** - `aws-serverless-java-container-struts2`
 
 # How it works
 The primary purpose of the library is to act as a container; it receives events object from Lambda and translates them to a request object for the framework. Similarly, it translates responses from the framework into valid return values for API Gateway.
@@ -26,9 +27,6 @@ public class StreamLambdaHandler implements RequestStreamHandler {
     public void handleRequest(InputStream inputStream, OutputStream outputStream, Context context)
             throws IOException {
         handler.proxyStream(inputStream, outputStream, context);
-
-        // just in case it wasn't closed by the mapper
-        outputStream.close();
     }
 }
 ```
@@ -184,6 +182,8 @@ The configuration variables are:
 * **`addCustomDomainName`** - Adds a supported custom domain name. Domain names need to be explicitly enabled for the `getServerName()` method to return the correct address.
 * **`enableLocalhost`** - Enables localhost as a valid domain name for the API. This option enables local testing with the [`SAM CLI`](https://github.com/awslabs/aws-sam-cli) for APIs that use a custom domain name when deployed to AWS.
 * **`setQueryStringCaseSensitive`** - Configures case sensitivity when looking up query string parameter names. Defaults to **`false`**. 
+* **`addBinaryContentTypes`** - Configures the given content types to be always treated as binary by the framework. 
+* **`setDefaultContentCharset`** - Overrides the default charset for requests that do not specify one in the `Content-Type` header.
 
 ## Event translation
 To translate incoming events, the library declares two abstract classes: The [`RequestReader`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/RequestReader.java) and the [`ResponseWriter`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/ResponseWriter.java). Both these classes use generic types for the input and output objects. Implementing libraries, such as the [Jersey one](https://github.com/awslabs/aws-serverless-java-container/tree/master/aws-serverless-java-container-jersey), extend these classes to support their types.
