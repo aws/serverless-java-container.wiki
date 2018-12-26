@@ -98,6 +98,9 @@ $ curl https://xxxxxxxxx.execute-api.xx-xxxx-x.amazonaws.com/Prod/pets?limit=2 |
 ]
 ```
 
+## Application Load Balancer integration
+To use an AWS Lambda function created with serverless-java-container as a target for an Application Load Balancer (ALB), you must first enable [multi-value headers support](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/lambda-functions.html#multi-value-headers).
+
 ## Security and API Gateway context
 API Gateway supports authentication and authorization using IAM credentials ([SigV4](https://docs.aws.amazon.com/general/latest/gr/signature-version-4.html)) or bearer tokens via [Cognito User Pools](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-integrate-with-cognito.html) or [custom authorizers](https://docs.aws.amazon.com/apigateway/latest/developerguide/use-custom-authorizer.html).
 

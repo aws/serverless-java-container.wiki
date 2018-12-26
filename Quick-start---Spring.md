@@ -9,7 +9,7 @@ You can quickly create a new serverless Spring application using our Maven arche
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \ 
        -DarchetypeArtifactId=aws-serverless-spring-archetype \
-       -DarchetypeVersion=1.2
+       -DarchetypeVersion=1.3
 ```
 
 The archetype sets up a new maven project. The `pom.xml` includes the dependencies you will need to build a basic Spring API. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; a `SpringApiConfig` class that defines a basic Spring application; a `controller` package with a `/ping` resource; and a set of unit tests that exercise the application. 
@@ -25,7 +25,7 @@ The first step is to import the Spring implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-spring</artifactId>
-    <version>1.2</version>
+    <version>1.3</version>
 </dependency>
 ```
 
@@ -95,6 +95,9 @@ public class StreamLambdaHandler implements RequestStreamHandler {
 ```
 
 If you need to reload profiles at runtime, you can use the `SpringLambdaContainerHandler.activateSpringProfiles(String...)` method - **be aware that this operation causes the entire application context to reload, making the following request slower.**  See [`@Profile` documentation](http://docs.spring.io/spring/docs/current/javadoc-api/org/springframework/context/annotation/Profile.html) for details.
+
+# Custom `@ControllerAdvice` classes
+The Spring archetypes and samples include a `@Bean` that returns a `HandlerExceptionResolver` in the `@Application` class to improve Spring start time. By default, the `handlerExceptionResolver()` method supersedes custom `@ControllerAdvice` classes. To use your own custom class you must first remove the `handlerExceptionResolver()` from the `@Application` class.
 
 # Optimizing cold start times
 Spring relies heavily on introspection to discover resources, beans, and wire your application together. Introspection can be CPU-intensive and contributes to the cold start time of a Java application. There are a number of optimization we can make in our Spring application to minimize cold start times in Lambda.
