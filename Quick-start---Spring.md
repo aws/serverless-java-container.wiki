@@ -7,7 +7,7 @@ You can quickly create a new serverless Spring application using our Maven arche
 
 ```bash
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
-       -DarchetypeGroupId=com.amazonaws.serverless.archetypes \ 
+       -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-spring-archetype \
        -DarchetypeVersion=1.3
 ```
