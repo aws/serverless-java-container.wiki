@@ -10,7 +10,7 @@ Before we describe how to support custom event types, it is important to underst
 
 Make a note of these generic type names becuase they will recurr throughout this document. The constructor for the `LambdaContainerHandler` class also receives implementations of the `RequestReader` and `ResponseWriter` clases. As the name suggests, these classes are in charge of receiving a `RequestType` object and returning a `ContainerRequestType` object (guess what the `ResponseWriter` does?). The core library of the Serverless Java Container framework includes a simple implementation of a servlet-compatible handler, request reader, and response writer. This allows us to support most frameworks such as Jersey, Spring, Spark, and Struts with minimal changes to the code - as long as the `RequestType` and `ResponseType` objects are compatible with AWS proxy specifications.
 
-![Serverless Java Container UML diagram](/images/uml_model.png)
+![Serverless Java Container UML diagram](images/uml_model.png)
 
 ## What actually happens
 To make the relationship between the various classes clearer, let's go through a practical example. Consider the code below:
