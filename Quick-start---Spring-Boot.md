@@ -5,6 +5,7 @@ In the repository we have included a [sample Spring Boot application](https://gi
 # Maven archetype
 You can quickly create a new serverless Spring Boot (1.X) application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-springboot-archetype`;
 
+
 ```bash
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
