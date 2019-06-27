@@ -9,7 +9,7 @@ You can quickly create a new serverless Spring Boot (1.X) application using our 
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-springboot-archetype \
-       -DarchetypeVersion=1.3.1
+       -DarchetypeVersion=1.3.2
 ```
 
 We have a separate  **Spring Boot 2.x** archetype:
@@ -18,7 +18,7 @@ We have a separate  **Spring Boot 2.x** archetype:
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-springboot2-archetype \
-       -DarchetypeVersion=1.3.1
+       -DarchetypeVersion=1.3.2
 ```
 
 
@@ -35,7 +35,7 @@ The first step is to import the Spring implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-spring</artifactId>
-    <version>1.3.1</version>
+    <version>1.3.2</version>
 </dependency>
 ```
 
