@@ -80,11 +80,11 @@ ResourceConfig app = new ResourceConfig()
     .register(new AbstractBinder() {
         @Override
         protected void configure() {
-            bindFactory(AwsProxyServletContextFactory.class)
+            bindFactory(AwsProxyServletContextSupplier.class)
                 .to(ServletContext.class).in(RequestScoped.class);
-            bindFactory(AwsProxyServletRequestFactory.class)
+            bindFactory(AwsProxyServletRequestSupplier.class)
                 .to(HttpServletRequest.class).in(RequestScoped.class);
-            bindFactory(AwsProxyServletResponseFactory.class)
+            bindFactory(AwsProxyServletRequestSupplier.class)
                 .to(HttpServletResponse.class).in(RequestScoped.class);
         }
     });
