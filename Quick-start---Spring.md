@@ -2,14 +2,16 @@ You can use the `aws-serverless-java-container` library to run a Spring applicat
 
 In the repository we have included a [sample Spring application](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples/spring/pet-store) to get you started.
 
+> Serverless Java Container is tested against **Spring version 4.3.x, 5.0.x, and 5.1.x**
+
 # Maven archetype
-You can quickly create a new serverless Spring application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-spring-archetype`;
+You can quickly create a new serverless Spring application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-spring-archetype`:
 
 ```bash
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-spring-archetype \
-       -DarchetypeVersion=1.3.2
+       -DarchetypeVersion=1.4
 ```
 
 The archetype sets up a new maven project. The `pom.xml` includes the dependencies you will need to build a basic Spring API. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; a `SpringApiConfig` class that defines a basic Spring application; a `controller` package with a `/ping` resource; and a set of unit tests that exercise the application. 
@@ -25,7 +27,7 @@ The first step is to import the Spring implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-spring</artifactId>
-    <version>1.3.2</version>
+    <version>1.4</version>
 </dependency>
 ```
 
@@ -72,6 +74,32 @@ public class PetStoreSpringAppConfig {
 
 ## 3. Publish your Lambda function
 You can follow the instructions in [AWS Lambda's documentation](http://docs.aws.amazon.com/lambda/latest/dg/lambda-java-how-to-create-deployment-package.html) on how to package your function for deployment.
+
+# Asynchronous initialization
+Spring applications can be slow to start, particularly if they discover and initialize a lot of components. In the example above, we recommend using a static block or the constructor of your `RequestStreamHandler` class to initialize the framework to take advantage of the higher CPU available in AWS Lambda during the initialization phase. However, AWS Lambda limits the initialization phase to **10 seconds**. If you application takes longer than 10 seconds to start, AWS Lambda will assume the sandbox is dead and attempt to start a new one. To make the most of the 10 seconds available in the initialization, and still return control back to the Lambda runtime in a timely fashion, we provide an asynchronous initialization:
+
+```java
+public class StreamLambdaHandler implements RequestStreamHandler {
+    private SpringLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler;
+    
+    public StreamLambdaHandler() throws ContainerInitializationException {
+        long startTime = Instant.now().toEpochMilli();
+        handler = new SpringProxyHandlerBuilder()
+                .defaultProxy()
+                .asyncInit(startTime)
+                .configurationClasses(SlowAppConfig.class)
+                .buildAndInitialize();
+    }
+
+    @Override
+    public void handleRequest(InputStream inputStream, OutputStream outputStream, Context context)
+            throws IOException {
+        handler.proxyStream(inputStream, outputStream, context);
+    }
+}
+```
+
+The `SpringProxyHandlerBuilder` provides some method to pass the default initialization parameters to Serverless Java Container (`defaultProxy()`) as well as an `asyncInit(long startTime)` method that receives a `long` epoch time. In your sample constructor, the first thing we do is store a timestamp of the initialization time. The asynchronous initializer uses this timestamp to estimate how much time has already elapsed since AWS Lambda created the handler. For this reason, it's important to take this measurement as soon as possible in our constructor. The asynchronous initializer will start our Spring application context in a separate thread and return control back to AWS Lambda just before the 10 seconds timeout expires. Obviously, if your application takes less than 10 seconds to start we will return cotrol back to AWS Lambda right away. When Lambda sends the first event, Serverless Java Container will wait for the asynchronous initializer to complete its work before sending the event for processing. By default, Serverless Java Container will wait for an additional 10 seconds. You can change this using the `setInitializationTimeout` method of the `ContainerConfig` object.
 
 # Spring profiles
 There are two ways to activate Spring Profiles (as defined with the `@Profile` annotation). We recommend using the static initializer that receives a list of profiles. The Serverless Java Container framework takes care of setting the profile and initializing the application at once.

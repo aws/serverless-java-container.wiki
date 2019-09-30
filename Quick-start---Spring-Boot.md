@@ -2,24 +2,17 @@ You can use the `aws-serverless-java-container` library to run a Spring Boot app
 
 In the repository we have included a [sample Spring Boot application](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples/springboot/pet-store) to get you started.
 
+> Serverless Java Container is tested against **Spring Boot version 1.5.x**
+
 # Maven archetype
-You can quickly create a new serverless Spring Boot (1.X) application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-springboot-archetype`;
+You can quickly create a new serverless Spring Boot application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-springboot-archetype`:
 
 
 ```bash
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-springboot-archetype \
-       -DarchetypeVersion=1.3.2
-```
-
-We have a separate  **Spring Boot 2.x** archetype:
-
-```bash
-mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
-       -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
-       -DarchetypeArtifactId=aws-serverless-springboot2-archetype \
-       -DarchetypeVersion=1.3.2
+       -DarchetypeVersion=1.4
 ```
 
 
@@ -36,7 +29,7 @@ The first step is to import the Spring implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-spring</artifactId>
-    <version>1.3.2</version>
+    <version>1.4</version>
 </dependency>
 ```
 
@@ -121,6 +114,32 @@ By default, Spring Boot projects include the `spring-boot-maven-plugin` and an e
         </plugin>
     </plugins>
 ```
+
+# Asynchronous initialization
+Spring Boot applications can be slow to start, particularly if they discover and initialize a lot of components. In the example above, we recommend using a static block or the constructor of your `RequestStreamHandler` class to initialize the framework to take advantage of the higher CPU available in AWS Lambda during the initialization phase. However, AWS Lambda limits the initialization phase to **10 seconds**. If you application takes longer than 10 seconds to start, AWS Lambda will assume the sandbox is dead and attempt to start a new one. To make the most of the 10 seconds available in the initialization, and still return control back to the Lambda runtime in a timely fashion, we provide an asynchronous initialization:
+
+```java
+public class StreamLambdaHandler implements RequestStreamHandler {
+    private SpringBootLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler;
+    
+    public StreamLambdaHandler() throws ContainerInitializationException {
+        long startTime = Instant.now().toEpochMilli();
+        handler = new SpringBootProxyHandlerBuilder()
+                .defaultProxy()
+                .asyncInit(startTime)
+                .springBootApplication(SlowApplication.class)
+                .buildAndInitialize();
+    }
+
+    @Override
+    public void handleRequest(InputStream inputStream, OutputStream outputStream, Context context)
+            throws IOException {
+        handler.proxyStream(inputStream, outputStream, context);
+    }
+}
+```
+
+The `SpringBootProxyHandlerBuilder` provides some method to pass the default initialization parameters to Serverless Java Container (`defaultProxy()`) as well as an `asyncInit(long startTime)` method that receives a `long` epoch time. In your sample constructor, the first thing we do is store a timestamp of the initialization time. The asynchronous initializer uses this timestamp to estimate how much time has already elapsed since AWS Lambda created the handler. For this reason, it's important to take this measurement as soon as possible in our constructor. The asynchronous initializer will start our Spring Boot application context in a separate thread and return control back to AWS Lambda just before the 10 seconds timeout expires. Obviously, if your application takes less than 10 seconds to start we will return cotrol back to AWS Lambda right away. When Lambda sends the first event, Serverless Java Container will wait for the asynchronous initializer to complete its work before sending the event for processing. By default, Serverless Java Container will wait for an additional 10 seconds. You can change this using the `setInitializationTimeout` method of the `ContainerConfig` object.
 
 # Custom `@ControllerAdvice` classes
 The Spring archetypes and samples include a `@Bean` that returns a `HandlerExceptionResolver` in the `@Application` class to improve Spring start time. By default, the `handlerExceptionResolver()` method supersedes custom `@ControllerAdvice` classes. To use your own custom class you must first remove the `handlerExceptionResolver()` from the `@Application` class.

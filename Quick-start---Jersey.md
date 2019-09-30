@@ -2,14 +2,16 @@ You can use the `aws-serverless-java-container` library to run a JAX-RS Jersey a
 
 In the repository we have included a [sample Jersey application](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples/jersey/pet-store) to get you started.
 
+> Serverless Java Container is tested against **Jersey version 2.26** and above
+
 # Maven archetype
-You can quickly create a new serverless Jersey application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-jersey-archetype`;
+You can quickly create a new serverless Jersey application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-jersey-archetype`:
 
 ```bash
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-jersey-archetype \
-       -DarchetypeVersion=1.3.2
+       -DarchetypeVersion=1.4
 ```
 
 The archetype sets up a new maven project. The `pom.xml` includes the dependencies you will need to build a basic Jersey API that can consume and product JSON data. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; a `resource` package with a `/ping` resource; and a set of unit tests that exercise the application. 
@@ -25,7 +27,7 @@ The first step is to import the Jersey implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-jersey</artifactId>
-    <version>1.3.2</version>
+    <version>1.4</version>
 </dependency>
 ```
 

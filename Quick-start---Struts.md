@@ -1,5 +1,7 @@
 You can use the `aws-serverless-java-container` library to run a [Apache Struts2](http://struts.apache.org/) based application in AWS Lambda. You can use the library within your Lambda handler to load your Struts application and proxy events to it.
 
+> Serverless Java Container is tested against **Spring version 2.5.x**
+
 # Maven archetype
 You can quickly create a new serverless Struts2 application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-struts2-archetype`;
 
@@ -7,7 +9,7 @@ You can quickly create a new serverless Struts2 application using our Maven arch
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-struts2-archetype \
-       -DarchetypeVersion=1.3.2
+       -DarchetypeVersion=1.4
 ```
 
 The archetype sets up a new maven project. The `pom.xml` includes the dependencies you will need to build a basic Struts API that can consume and product JSON data. The generated code includes an `actions` package with a `/ping` resource; and a set of unit tests that exercise the application. 
@@ -23,7 +25,7 @@ The first step is to import the Struts2 implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-struts2</artifactId>
-    <version>1.3.2</version>
+    <version>1.4</version>
 </dependency>
 ```
 
