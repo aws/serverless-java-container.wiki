@@ -14,13 +14,13 @@ You can quickly create a new serverless Spring Boot 2 application using our Mave
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-springboot2-archetype \
-       -DarchetypeVersion=1.4
+       -DarchetypeVersion=1.5
 ```
 
 
-The archetype sets up a new maven project. The `pom.xml` includes the dependencies you will need to build a basic Spring Boot API. The application is based on the `spring-boot-starter-web`. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; an `Application` class that defines a basic Spring Boot application; a `controller` package with a `/ping` resource; and a set of unit tests that exercise the application. 
+The archetype sets up a new project that includes a `pom.xml` file as well as a `build.gradle` file. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; a `resource` package with a `/ping` resource; and a set of unit tests that exercise the application. 
 
-The project also includes a file called `sam.yaml`. This is a [SAM template](https://github.com/awslabs/serverless-application-model) that you can use to quickly test your application in local or deploy it to AWS. **Open the `README.md` file** in the project root folder for instructions on how to use [SAM Local](https://github.com/awslabs/aws-sam-local) to run your Serverless API or deploy it to AWS.
+The project also includes a file called `template.yml`. This is a [SAM template](https://github.com/awslabs/serverless-application-model) that you can use to quickly test your application in local or deploy it to AWS. **Open the `README.md` file** in the project root folder for instructions on how to use the [SAM CLI](https://github.com/awslabs/aws-sam-cli) to run your Serverless API or deploy it to AWS.
 
 # Manual setup / Converting existing projects
 
@@ -31,7 +31,7 @@ The first step is to import the Spring implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-springboot2</artifactId>
-    <version>1.4</version>
+    <version>1.5</version>
 </dependency>
 ```
 
@@ -52,6 +52,8 @@ public class StreamLambdaHandler implements RequestStreamHandler {
     static {
         try {
             handler = SpringBootLambdaContainerHandler.getAwsProxyHandler(Application.class);
+            // If you are using HTTP APIs with the version 2.0 of the proxy model, use the getHttpApiV2ProxyHandler
+            // method: handler = SpringBootLambdaContainerHandler.getHttpApiV2ProxyHandler(Application.class);
         } catch (ContainerInitializationException e) {
             // if we fail here. We re-throw the exception to force another cold start
             e.printStackTrace();

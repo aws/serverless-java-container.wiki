@@ -2,7 +2,7 @@ You can use the `aws-serverless-java-container` library to run a Spring applicat
 
 In the repository we have included a [sample Spring application](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples/spring/pet-store) to get you started.
 
-> Serverless Java Container is tested against **Spring version 4.3.x, 5.0.x, and 5.1.x**
+> Serverless Java Container is tested against **Spring version 4.3.x, 5.0.x, 5.1.x, and 5.2.x**
 
 # Maven archetype
 You can quickly create a new serverless Spring application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-spring-archetype`:
@@ -11,12 +11,12 @@ You can quickly create a new serverless Spring application using our Maven arche
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-spring-archetype \
-       -DarchetypeVersion=1.4
+       -DarchetypeVersion=1.5
 ```
 
-The archetype sets up a new maven project. The `pom.xml` includes the dependencies you will need to build a basic Spring API. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; a `SpringApiConfig` class that defines a basic Spring application; a `controller` package with a `/ping` resource; and a set of unit tests that exercise the application. 
+The archetype sets up a new project that includes a `pom.xml` file as well as a `build.gradle` file. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; a `resource` package with a `/ping` resource; and a set of unit tests that exercise the application. 
 
-The project also includes a file called `sam.yaml`. This is a [SAM template](https://github.com/awslabs/serverless-application-model) that you can use to quickly test your application in local or deploy it to AWS. **Open the `README.md` file** in the project root folder for instructions on how to use [SAM Local](https://github.com/awslabs/aws-sam-local) to run your Serverless API or deploy it to AWS.
+The project also includes a file called `template.yml`. This is a [SAM template](https://github.com/awslabs/serverless-application-model) that you can use to quickly test your application in local or deploy it to AWS. **Open the `README.md` file** in the project root folder for instructions on how to use the [SAM CLI](https://github.com/awslabs/aws-sam-cli) to run your Serverless API or deploy it to AWS.
 
 # Manual setup / Converting existing projects
 
@@ -27,7 +27,7 @@ The first step is to import the Spring implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-spring</artifactId>
-    <version>1.4</version>
+    <version>1.5</version>
 </dependency>
 ```
 
@@ -48,6 +48,8 @@ public class StreamLambdaHandler implements RequestStreamHandler {
     static {
         try {
             handler = SpringLambdaContainerHandler.getAwsProxyHandler(PetStoreSpringAppConfig.class);
+            // If you are using HTTP APIs with the version 2.0 of the proxy model, use the getHttpApiV2ProxyHandler
+            // method: handler = SpringLambdaContainerHandler.getHttpApiV2ProxyHandler(PetStoreSpringAppConfig.class);
         } catch (ContainerInitializationException e) {
             // if we fail here. We re-throw the exception to force another cold start
             e.printStackTrace();

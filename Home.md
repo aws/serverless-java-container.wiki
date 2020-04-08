@@ -1,4 +1,4 @@
-AWS Serverless Java Container makes it easy to run your Spring, Jersey, Struts 2, or Spark applications in AWS Lambda with Amazon API Gateway or an Application Load Balancer. The library defines a set of interfaces and abstract classes required to support other frameworks in the future. Serverless Java Container starts each framework acting as a Servlet container, such as Tomcat, and translates API Gateway proxy events into the request format accepted by the underlying framework, such as an `HttpServletRequest` or `ContainerRequest`. HTTP responses from the frameworks are translated in the object structure API Gateway expects as a return value from Lambda.
+AWS Serverless Java Container makes it easy to run your Spring, Spring Boot, Jersey, Struts 2, or Spark applications in AWS Lambda with Amazon API Gateway or an Application Load Balancer. The library defines a set of interfaces and abstract classes required to support other frameworks in the future. Serverless Java Container starts each framework acting as a Servlet container, such as Tomcat, and translates API Gateway proxy events into the request format accepted by the underlying framework, such as an `HttpServletRequest` or `ContainerRequest`. HTTP responses from the frameworks are translated in the object structure API Gateway expects as a return value from Lambda.
 
 # Quick starts
 * **[[Spring|Quick-start---Spring]]** - `aws-serverless-java-container-spring`
@@ -32,12 +32,21 @@ public class StreamLambdaHandler implements RequestStreamHandler {
 }
 ```
 
+If you are using **HTTP APIs** instead of **Rest APIs** with Amazon API Gateway and plan to use [version 2.0 of the integration event](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html), you can call the `getHttpApiV2ProxyHandler` method to get a pre-configured `ContainerHandler` object:
+
+```java
+private static final JerseyLambdaContainerHandler<HttpApiV2ProxyRequest, AwsProxyResponse> handler
+            = JerseyLambdaContainerHandler.getHttpApiV2ProxyHandler(jerseyApplication);
+```
+
 In the example above, and all other sample applications, the main `LambdaContainerHandler` is declared in a static block as a class member. This is because static variables are initialized with the runtime (the JVM) as AWS Lambda launches our function, which gives us better performance.
 
 The [**samples**](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples) directory in the repository contains a sample pet store application for each framework. All of the samples include a stream handler as well as a [SAM template](https://github.com/awslabs/serverless-application-model) for deployment.
 
 # Deploying the sample applications
-The [samples](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples) folder includes a simple pet store application implemented with each framework supported by this library. With each application, we have included its maven `pom.xml` file as well as a [SAM template](https://github.com/awslabs/serverless-application-model).
+The [samples](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples) folder includes a simple pet store application implemented with each framework supported by this library. With each application, we have included a Maven `pom.xml` file, Gradle build file, and a [SAM template](https://github.com/awslabs/serverless-application-model).The easiest way to deploy the samples it to use the [SAM CLI](https://github.com/awslabs/aws-sam-cli).
+
+**Before proceeding**, make sure you have [Gradle](https://gradle.org/) or [Maven](https://maven.apache.org/) installed, the [AWS CLI](https://aws.amazon.com/cli/) installed and configured with a set of AWS credentials, and the [SAM CLI](https://github.com/awslabs/aws-sam-cli).
 
 * Using a shell, navigate to the folder for the sample application
 
@@ -45,58 +54,29 @@ The [samples](https://github.com/awslabs/aws-serverless-java-container/tree/mast
 $ cd ~/library-folder/samples/spark/pet-store
 ```
 
-* In the root folder of the application, run the package command to build a jar
+* In the root folder of the application, run the build command to compile the code and prepare a deployment package for AWS Lambda
 
 ```bash
-$ mvn package
+$ sam build
 ```
 
-* Once the build completes, use the [AWS CLI](https://aws.amazon.com/cli/) to pre-package the SAM template for deployment. You will need an S3 bucket in your deployment region for this step to work
+* Once the build completes, use the guided deployment process in the SAM CLI to deploy the application to your AWS account
 
 ```bash
-$ aws cloudformation package --template-file sam.yaml --output-template-file output-sam.yaml --s3-bucket my-deployment-bucket
+$ sam deploy --guided
 ```
 
-* The package step uploads your built jar to the deployment bucket and generates an output SAM template with the correct values. With the AWS CLI, run the deploy command to create a new CloudFormation stack for your API.
+* The deploy command outputs the API endpoint you can use to test the sample app. Use a browser or `curl` in your shell to test the API 
 
 ```bash
-$ aws cloudformation deploy --template-file output-sam.yaml --stack-name MySampleStack --capabilities CAPABILITY_IAM 
-```
-
-* The deployed SAM template outputs the API endpoint you can use to test the sample app. Run the following command to extract the endpoint.
-
-```bash
-$ aws cloudformation describe-stacks --stack-name MySampleStack
 ...
-"Outputs": [
-  {
-    "Description": "URL for application", 
-    "ExportName": "SparkPetStoreApi", 
-    "OutputKey": "SparkPetStoreApi", 
-    "OutputValue": "https://xxxxxxxxx.execute-api.xx-xxxx-x.amazonaws.com/Prod/pets"
-  }
-], 
-...
-```
+---------------------------------------------------------------------------------------------------------
+OutputKey-Description                        OutputValue
+---------------------------------------------------------------------------------------------------------
+PetStoreApi - URL for application            https://xxxxxxxxxx.execute-api.us-west-2.amazonaws.com/pets
+---------------------------------------------------------------------------------------------------------
 
-* With the output endpoint, run a curl command to test that your API is working as expected.
-
-```bash
-$ curl https://xxxxxxxxx.execute-api.xx-xxxx-x.amazonaws.com/Prod/pets?limit=2 | python -m json.tool
-[
-    {
-        "breed": "Dalmatian",
-        "dateOfBirth": 1126208154522,
-        "id": "9de24d7a-cdeb-41a9-ac9a-11bd501db728",
-        "name": "Jack"
-    },
-    {
-        "breed": "Jack Russell Terrier",
-        "dateOfBirth": 1375040154522,
-        "id": "1c49bb0e-a2bd-4807-b19f-6581f5fb79f7",
-        "name": "Lily"
-    }
-]
+$ curl https://xxxxxxxxxx.execute-api.us-west-2.amazonaws.com/pets
 ```
 
 ## Application Load Balancer integration
@@ -188,6 +168,8 @@ The configuration variables are:
 * **`setQueryStringCaseSensitive`** - Configures case sensitivity when looking up query string parameter names. Defaults to **`false`**. 
 * **`addBinaryContentTypes`** - Configures the given content types to be always treated as binary by the framework. 
 * **`setDefaultContentCharset`** - Overrides the default charset for requests that do not specify one in the `Content-Type` header.
+* **`setInitializationTimeout`** - Sets the max time aviable to an application to initialize when using an Asynchronous initialization wrapper in milliseconds.
+* **`setDisableExceptionMapper`** - Disables exception mapping and allows exceptions thrown by the application to bubble up to the Lambda handler object.
 
 ## Event translation
 To translate incoming events, the library declares two abstract classes: The [`RequestReader`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/RequestReader.java) and the [`ResponseWriter`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/ResponseWriter.java). Both these classes use generic types for the input and output objects. Implementing libraries, such as the [Jersey one](https://github.com/awslabs/aws-serverless-java-container/tree/master/aws-serverless-java-container-jersey), extend these classes to support their types.
