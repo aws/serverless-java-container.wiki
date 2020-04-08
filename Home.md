@@ -79,6 +79,32 @@ PetStoreApi - URL for application            https://xxxxxxxxxx.execute-api.us-w
 $ curl https://xxxxxxxxxx.execute-api.us-west-2.amazonaws.com/pets
 ```
 
+## Asynchronous initialization
+Since version 1.4 of the framework, we have added the ability to initialize the frameworks in a background thread to avoid exceeding Lambda's cold start maximum time (10 seconds). To initialize the framework asynchronously, you can use the `HandlerBuilder` object with an `AsyncInitializationWrapper`:
+
+```java
+SpringBootLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler =
+        new SpringBootProxyHandlerBuilder<AwsProxyRequest>()
+                    .defaultProxy()
+                    .asyncInit()
+                    .springBootApplication(SlowTestApplication.class)
+                    .buildAndInitialize();
+```
+
+Starting the handler in this way will cause this library to create a background thread and call the initialize method of the framework in the background thread. If the 10 seconds timeout expires and the framework has not completed its initialization, this library returns control to Lambda and continue waiting inside the handler method when it receives the first event. By default, the library will wait for up to **20 seconds** for the initialization to complete - 10 seconds of Lamnda init time + 10 seconds inside the handler method. You can customize this timeout using the `ContainerConfig` object.
+
+```java
+// set the initialization timeout to 29 seconds
+LambdaContainerHandler.getContainerConfig().setInitializationTimeout(29_000);
+
+SpringBootLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler =
+        new SpringBootProxyHandlerBuilder<AwsProxyRequest>()
+                    .defaultProxy()
+                    .asyncInit()
+                    .springBootApplication(SlowTestApplication.class)
+                    .buildAndInitialize();
+```
+
 ## Application Load Balancer integration
 To use an AWS Lambda function created with serverless-java-container as a target for an Application Load Balancer (ALB), you must first enable [multi-value headers support](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/lambda-functions.html#multi-value-headers).
 
@@ -167,9 +193,9 @@ The configuration variables are:
 * **`enableLocalhost`** - Enables localhost as a valid domain name for the API. This option enables local testing with the [`SAM CLI`](https://github.com/awslabs/aws-sam-cli) for APIs that use a custom domain name when deployed to AWS.
 * **`setQueryStringCaseSensitive`** - Configures case sensitivity when looking up query string parameter names. Defaults to **`false`**. 
 * **`addBinaryContentTypes`** - Configures the given content types to be always treated as binary by the framework. 
-* **`setDefaultContentCharset`** - Overrides the default charset for requests that do not specify one in the `Content-Type` header.
-* **`setInitializationTimeout`** - Sets the max time aviable to an application to initialize when using an Asynchronous initialization wrapper in milliseconds.
-* **`setDisableExceptionMapper`** - Disables exception mapping and allows exceptions thrown by the application to bubble up to the Lambda handler object.
+* **`setDefaultContentCharset`** - Overrides the default charset for requests that do not specify one in the `Content-Type` header. Defaults to **ISO-8859-1**.
+* **`setInitializationTimeout`** - Sets the max time aviable to an application to initialize when using an Asynchronous initialization wrapper in milliseconds. Defaults to **20_000**.
+* **`setDisableExceptionMapper`** - Disables exception mapping and allows exceptions thrown by the application to bubble up to the Lambda handler object. Defaults to **false**.
 
 ## Event translation
 To translate incoming events, the library declares two abstract classes: The [`RequestReader`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/RequestReader.java) and the [`ResponseWriter`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/ResponseWriter.java). Both these classes use generic types for the input and output objects. Implementing libraries, such as the [Jersey one](https://github.com/awslabs/aws-serverless-java-container/tree/master/aws-serverless-java-container-jersey), extend these classes to support their types.
