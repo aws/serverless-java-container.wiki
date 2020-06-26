@@ -221,3 +221,19 @@ public class StreamLambdaHandler implements RequestStreamHandler {
 ```
 
 If you need to reload profiles at runtime, you can use the `SpringBootLambdaContainerHandler.activateSpringProfiles(String...)` method - **be aware that this operation causes the entire application context to reload, making the following request slower.** See [`@Profile` documentation](http://docs.spring.io/spring/docs/current/javadoc-api/org/springframework/context/annotation/Profile.html) for details.
+
+# Spring security
+[Spring Security](https://spring.io/projects/spring-security) is supported by Serverless Java Container. However, because of AWS Lambda's execution model, it is not possible to use the Servlet session to store values. To prevent Spring Security from using the session, configure the `SessionCreationPolicy` as `STATELESS` in the `ServerHttpSecurity` object.
+
+```java
+@Order(1)
+@Configuration
+@EnableWebFluxSecurity
+public class SecurityConfig
+{
+    @Bean
+    public SecurityWebFilterChain securitygWebFilterChain(ServerHttpSecurity http) {
+        return http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
+    }
+}
+```
