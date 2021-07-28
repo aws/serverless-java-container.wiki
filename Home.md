@@ -2,7 +2,7 @@ AWS Serverless Java Container makes it easy to run your Spring, Spring Boot, Jer
 
 # Quick starts
 * **[[Spring|Quick-start---Spring]]** - `aws-serverless-java-container-spring`
-* **[[Spring Boot|Quick-start---Spring-Boot]]** - `aws-serverless-java-container-spring`
+* **[[Spring Boot 1.x (removed starting with Release 1.6)|Quick-start---Spring-Boot]]** - `aws-serverless-java-container-spring`
 * **[[Spring Boot 2 and WebFlux|Quick-start---Spring-Boot2]]** - `aws-serverless-java-container-springboot2`
 * **[[Jersey|Quick-start---Jersey]]** - `aws-serverless-java-container-jersey`
 * **[[Spark|Quick-start---Spark]]** - `aws-serverless-java-container-spark`
