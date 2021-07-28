@@ -27,7 +27,7 @@ The first step is to import the Spring implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-spring</artifactId>
-    <version>1.5</version>
+    <version>1.6</version>
 </dependency>
 ```
 
