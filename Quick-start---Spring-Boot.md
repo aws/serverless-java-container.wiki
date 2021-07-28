@@ -1,8 +1,8 @@
+> :warning: **This page deals with Spring Boot 1.x, this is no longer supported starting with version 1.6**: Please use Spring Boot 2.x instead and follow [[the related documentation|Quick-start---Spring-Boot2]].
+
 You can use the `aws-serverless-java-container` library to run a Spring Boot application in AWS Lambda. You can use the library within your Lambda handler to load your Spring Boot application and proxy events to it.
 
 In the repository we have included a [sample Spring Boot application](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples/springboot/pet-store) to get you started.
-
-> Serverless Java Container is tested against **Spring Boot version 1.5.x**
 
 # Maven archetype
 You can quickly create a new serverless Spring Boot application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-springboot-archetype`:
@@ -12,7 +12,7 @@ You can quickly create a new serverless Spring Boot application using our Maven 
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-springboot-archetype \
-       -DarchetypeVersion=1.5
+       -DarchetypeVersion=1.5.2
 ```
 
 The archetype sets up a new project that includes a `pom.xml` file as well as a `build.gradle` file. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; a `resource` package with a `/ping` resource; and a set of unit tests that exercise the application. 
@@ -28,7 +28,7 @@ The first step is to import the Spring implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-spring</artifactId>
-    <version>1.5</version>
+    <version>1.5.2</version>
 </dependency>
 ```
 
