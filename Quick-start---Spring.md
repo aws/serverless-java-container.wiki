@@ -2,7 +2,7 @@ You can use the `aws-serverless-java-container` library to run a Spring applicat
 
 In the repository we have included a [sample Spring application](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples/spring/pet-store) to get you started.
 
-> Serverless Java Container is tested against **Spring version 4.3.x, 5.0.x, 5.1.x, and 5.2.x**
+> Serverless Java Container is tested against **Spring version 4.3.x, 5.0.x, 5.1.x, 5.2.x and 5.3.x**
 
 # Maven archetype
 You can quickly create a new serverless Spring application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-spring-archetype`:
@@ -11,7 +11,7 @@ You can quickly create a new serverless Spring application using our Maven arche
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-spring-archetype \
-       -DarchetypeVersion=1.5
+       -DarchetypeVersion=1.6
 ```
 
 The archetype sets up a new project that includes a `pom.xml` file as well as a `build.gradle` file. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; a `resource` package with a `/ping` resource; and a set of unit tests that exercise the application. 
