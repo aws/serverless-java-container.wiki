@@ -124,10 +124,9 @@ public class StreamLambdaHandler implements RequestStreamHandler {
     private SpringBootLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler;
     
     public StreamLambdaHandler() throws ContainerInitializationException {
-        long startTime = Instant.now().toEpochMilli();
-        handler = new SpringBootProxyHandlerBuilder()
+        handler = new SpringBootProxyHandlerBuilder<AwsProxyRequest>()
                 .defaultProxy()
-                .asyncInit(startTime)
+                .asyncInit()
                 .springBootApplication(SlowApplication.class)
                 .buildAndInitialize();
     }
