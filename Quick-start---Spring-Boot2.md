@@ -2,7 +2,7 @@ You can use the `aws-serverless-java-container` library to run a Spring Boot 2 a
 
 In the repository we have included a [sample Spring Boot application](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples/springboot2/pet-store) to get you started.
 
-> Serverless Java Container is tested against **Spring Boot version 2.2.x, 2.3.x, 2.4.x and 2.5.x**.
+> Serverless Java Container is tested against **Spring Boot version 2.2.x, 2.3.x, 2.4.x, 2.5.x and 2.6.x**.
 
 > As of version `1.4` of Serverless Java Container we also support **WebFlux** applications.
 
