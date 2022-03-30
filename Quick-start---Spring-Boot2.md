@@ -14,7 +14,7 @@ You can quickly create a new serverless Spring Boot 2 application using our Mave
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-springboot2-archetype \
-       -DarchetypeVersion=1.6
+       -DarchetypeVersion=1.8
 ```
 
 
@@ -31,7 +31,7 @@ The first step is to import the Spring implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-springboot2</artifactId>
-    <version>1.6</version>
+    <version>1.8</version>
 </dependency>
 ```
 
@@ -127,10 +127,9 @@ public class StreamLambdaHandler implements RequestStreamHandler {
     private SpringBootLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler;
     
     public StreamLambdaHandler() throws ContainerInitializationException {
-        long startTime = Instant.now().toEpochMilli();
         handler = new SpringBootProxyHandlerBuilder()
                 .defaultProxy()
-                .asyncInit(startTime)
+                .asyncInit()
                 .springBootApplication(SlowApplication.class)
                 .buildAndInitialize();
     }
@@ -143,7 +142,8 @@ public class StreamLambdaHandler implements RequestStreamHandler {
 }
 ```
 
-The `SpringBootProxyHandlerBuilder` provides a method to pass the default initialization parameters to Serverless Java Container (`defaultProxy()`) as well as an `asyncInit(long startTime)` method that receives a `long` epoch time. In your sample constructor, the first thing we do is store a timestamp of the initialization time. The asynchronous initializer uses this timestamp to estimate how much time has already elapsed since AWS Lambda created the handler. For this reason, it's important to take this measurement as soon as possible in our constructor. The asynchronous initializer will start our Spring Boot application context in a separate thread and return control back to AWS Lambda just before the 10 seconds timeout expires. Obviously, if your application takes less than 10 seconds to start we will return cotrol back to AWS Lambda right away. When Lambda sends the first event, Serverless Java Container will wait for the asynchronous initializer to complete its work before sending the event for processing. By default, Serverless Java Container will wait for an additional 10 seconds. You can change this using the `setInitializationTimeout` method of the `ContainerConfig` object.
+The `SpringBootProxyHandlerBuilder` provides a method to pass the default initialization parameters to Serverless Java Container (`defaultProxy()`) as well as an `asyncInit()` method. The asynchronous initializer retrieves the JVM startup time to estimate how much time has already elapsed since AWS Lambda created the handler. The asynchronous initializer will start our Spring Boot application context in a separate thread and return control back to AWS Lambda just before the 10 seconds timeout expires. Obviously, if your application takes less than 10 seconds to start we will return control back to AWS Lambda right away. When Lambda sends the first event, Serverless Java Container will wait for the asynchronous initializer to complete its work before sending the event for processing. By default, Serverless Java Container will wait for an additional 10 seconds. You can change this using the `setInitializationTimeout` method of the `ContainerConfig` object. To allow changing the configuration without the need to recompile there is also a system property `AWS_SERVERLESS_JAVA_CONTAINER_MAX_INIT_TIMEOUT` that you can use to modify it. An additional system property `AWS_SERVERLESS_JAVA_CONTAINER_INIT_GRACE_TIME` helps to increase the standard grace time of 150ms which is subtracted from the 10 seconds (for some applications a higher value may be necessary).
+
 
 # Custom `@ControllerAdvice` classes
 The Spring archetypes and samples include a `@Bean` that returns a `HandlerExceptionResolver` in the `@Application` class to improve Spring start time. By default, the `handlerExceptionResolver()` method supersedes custom `@ControllerAdvice` classes. To use your own custom class you must first remove the `handlerExceptionResolver()` from the `@Application` class.
