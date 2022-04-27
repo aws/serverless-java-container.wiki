@@ -32,7 +32,7 @@ public class StreamLambdaHandler implements RequestStreamHandler {
 }
 ```
 
-If you are using **HTTP APIs** instead of **Rest APIs** with Amazon API Gateway and plan to use [version 2.0 of the integration event](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html), you can call the `getHttpApiV2ProxyHandler` method to get a pre-configured `ContainerHandler` object:
+If you are using **Lambda Function URLs** or **HTTP APIs** instead of **Rest APIs** with Amazon API Gateway and plan to use [version 2.0 of the integration event](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html), you can call the `getHttpApiV2ProxyHandler` method to get a pre-configured `ContainerHandler` object:
 
 ```java
 private static final JerseyLambdaContainerHandler<HttpApiV2ProxyRequest, AwsProxyResponse> handler
