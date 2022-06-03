@@ -74,7 +74,7 @@ In our sample application The `Application` class contains the configuration.
 ```java
 @SpringBootApplication
 @Import({ PetsController.class })
-public class Application extends SpringBootServletInitializer {
+public class Application {
 
     // silence console logging
     @Value("${logging.level.root:OFF}")
@@ -96,7 +96,7 @@ By default, Spring Boot projects include the `spring-boot-maven-plugin` and an e
         <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-shade-plugin</artifactId>
-            <version>2.3</version>
+            <version>3.2.4</version>
             <configuration>
                 <createDependencyReducedPom>false</createDependencyReducedPom>
             </configuration>
