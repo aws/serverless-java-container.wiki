@@ -2,7 +2,7 @@ You can use the `aws-serverless-java-container` library to run a Spring Boot 2 a
 
 In the repository we have included a [sample Spring Boot application](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples/springboot2/pet-store) to get you started.
 
-> Serverless Java Container is tested against **Spring Boot version 2.2.x, 2.3.x, 2.4.x, 2.5.x and 2.6.x**.
+> Serverless Java Container is tested against **Spring Boot version 2.2.x, 2.3.x, 2.4.x, 2.5.x, 2.6.x and 2.7.x**.
 
 > As of version `1.4` of Serverless Java Container we also support **WebFlux** applications.
 
@@ -14,7 +14,7 @@ You can quickly create a new serverless Spring Boot 2 application using our Mave
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-springboot2-archetype \
-       -DarchetypeVersion=1.8
+       -DarchetypeVersion=1.9
 ```
 
 
@@ -31,7 +31,7 @@ The first step is to import the Spring implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-springboot2</artifactId>
-    <version>1.8</version>
+    <version>1.9</version>
 </dependency>
 ```
 
