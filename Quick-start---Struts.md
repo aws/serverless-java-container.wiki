@@ -1,15 +1,15 @@
 You can use the `aws-serverless-java-container` library to run a [Apache Struts2](http://struts.apache.org/) based application in AWS Lambda. You can use the library within your Lambda handler to load your Struts application and proxy events to it.
 
-> Serverless Java Container is tested against **Struts version 2.5.x**
+> Serverless Java Container is tested against **Struts version 6.0.x**
 
 # Maven archetype
-You can quickly create a new serverless Struts2 application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-struts2-archetype`;
+You can quickly create a new serverless Struts2 application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-struts-archetype`;
 
 ```bash
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
-       -DarchetypeArtifactId=aws-serverless-struts2-archetype \
-       -DarchetypeVersion=1.8
+       -DarchetypeArtifactId=aws-serverless-struts-archetype \
+       -DarchetypeVersion=1.9
 ```
 
 The archetype sets up a new project that includes a `pom.xml` file as well as a `build.gradle` file. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; a `resource` package with a `/ping` resource; and a set of unit tests that exercise the application. 
@@ -24,8 +24,8 @@ The first step is to import the Struts2 implementation of the library:
 ```xml
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
-    <artifactId>aws-serverless-java-container-struts2</artifactId>
-    <version>1.8</version>
+    <artifactId>aws-serverless-java-container-struts</artifactId>
+    <version>1.9</version>
 </dependency>
 ```
 
