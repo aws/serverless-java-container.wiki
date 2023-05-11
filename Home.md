@@ -3,13 +3,17 @@ AWS Serverless Java Container makes it easy to run your Spring, Spring Boot, Jer
 # Quick starts
 * **[[Spring|Quick-start---Spring]]** - `aws-serverless-java-container-spring`
 * **[[Spring Boot 1.x (removed starting with Release 1.6)|Quick-start---Spring-Boot]]** - `aws-serverless-java-container-spring`
-* **[[Spring Boot 2 and WebFlux|Quick-start---Spring-Boot2]]** - `aws-serverless-java-container-springboot2`
+* **[[Spring Boot 2 (removed with Release 2.0)|Quick-start---Spring-Boot2]]** - `aws-serverless-java-container-springboot2`
+* **[[Spring Boot 3 and WebFlux|Quick-start---Spring-Boot3]]** - `aws-serverless-java-container-springboot3`
 * **[[Jersey|Quick-start---Jersey]]** - `aws-serverless-java-container-jersey`
 * **[[Spark|Quick-start---Spark]]** - `aws-serverless-java-container-spark`
 * **[[Struts2|Quick-start---Struts]]** - `aws-serverless-java-container-struts2`
 
 # How it works
 The primary purpose of the library is to act as a Servlet container; it receives events object from Lambda and translates them to a request object for the framework. Similarly, it translates responses from the framework into valid return values for API Gateway.
+
+# Compatibility
+The current version of AWS Serverless Java Container (`2.x`) is compatible with Jakarta EE platform 9 and higher (`jakarta.*` namespace). For applications using an older version of the Jakarta EE platform (`javax.*` namespace) it's required to use version `1.x` of Serverless Java Container library.
 
 # Lambda handler classes
 The framework can be used with both [POJO](https://docs.aws.amazon.com/lambda/latest/dg/java-handler-io-type-pojo.html) and [stream](https://docs.aws.amazon.com/lambda/latest/dg/java-handler-io-type-stream.html) handlers. For applications that leverage context values from custom authorizers, we recommend using a stream handler: The framework uses Jackson's `@JsonAnySetter`/Getter annotations to extract custom values from the authorizer context, the serializer included in AWS Lambda does not process annotated fields. In all our samples, we use the `RequestStreamHandler` interface and the `proxyStream` method of the Serverless Java Container library. With a POJO-based handler, you can use the `proxy` method of the handler object directly.
