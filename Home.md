@@ -45,10 +45,10 @@ private static final JerseyLambdaContainerHandler<HttpApiV2ProxyRequest, AwsProx
 
 In the example above, and all other sample applications, the main `LambdaContainerHandler` is declared in a static block as a class member. This is because static variables are initialized with the runtime (the JVM) as AWS Lambda launches our function, which gives us better performance.
 
-The [**samples**](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples) directory in the repository contains a sample pet store application for each framework. All of the samples include a stream handler as well as a [SAM template](https://github.com/awslabs/serverless-application-model) for deployment.
+The [**samples**](https://github.com/awslabs/aws-serverless-java-container/tree/main/samples) directory in the repository contains a sample pet store application for each framework. All of the samples include a stream handler as well as a [SAM template](https://github.com/awslabs/serverless-application-model) for deployment.
 
 # Deploying the sample applications
-The [samples](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples) folder includes a simple pet store application implemented with each framework supported by this library. With each application, we have included a Maven `pom.xml` file, Gradle build file, and a [SAM template](https://github.com/awslabs/serverless-application-model).The easiest way to deploy the samples it to use the [SAM CLI](https://github.com/awslabs/aws-sam-cli).
+The [samples](https://github.com/awslabs/aws-serverless-java-container/tree/main/samples) folder includes a simple pet store application implemented with each framework supported by this library. With each application, we have included a Maven `pom.xml` file, Gradle build file, and a [SAM template](https://github.com/awslabs/serverless-application-model).The easiest way to deploy the samples it to use the [SAM CLI](https://github.com/awslabs/aws-sam-cli).
 
 **Before proceeding**, make sure you have [Gradle](https://gradle.org/) or [Maven](https://maven.apache.org/) installed, the [AWS CLI](https://aws.amazon.com/cli/) installed and configured with a set of AWS credentials, and the [SAM CLI](https://github.com/awslabs/aws-sam-cli).
 
@@ -143,9 +143,9 @@ public String test(HttpServletRequest request, ServletResponse response) {
 }
 ```
 
-Behind the scenes, for requests authorized via IAM credentials, all information about the user is available in the [`ApiGatewayRequestContext`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/model/ApiGatewayRequestContext.java) object and its `identity` property. Custom authorizer data, including any custom values, are stored in the [`ApiGatewayAuthorizerContext`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/model/ApiGatewayAuthorizerContext.java) object.
+Behind the scenes, for requests authorized via IAM credentials, all information about the user is available in the [`ApiGatewayRequestContext`](https://github.com/awslabs/aws-serverless-java-container/blob/main/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/model/ApiGatewayRequestContext.java) object and its `identity` property. Custom authorizer data, including any custom values, are stored in the [`ApiGatewayAuthorizerContext`](https://github.com/awslabs/aws-serverless-java-container/blob/main/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/model/ApiGatewayAuthorizerContext.java) object.
 
-Context information that are not part of the standard HTTP request, such as the Cognito identity or custom authorizer claims, are stored in request attributes by the [`RequestReader` object](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/servlet/AwsProxyHttpServletRequestReader.java#L38). From your implementations, you can access this data using the `getAttribute(String)` method of the request object. The example below extracts the API Gateway context property from the request and reads the "picture" value from the custom authorizer claims.
+Context information that are not part of the standard HTTP request, such as the Cognito identity or custom authorizer claims, are stored in request attributes by the [`RequestReader` object](https://github.com/awslabs/aws-serverless-java-container/blob/main/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/servlet/AwsProxyHttpServletRequestReader.java#L38). From your implementations, you can access this data using the `getAttribute(String)` method of the request object. The example below extracts the API Gateway context property from the request and reads the "picture" value from the custom authorizer claims.
 
 ```java
 get("/pets", (req, res) -> {
@@ -156,7 +156,7 @@ get("/pets", (req, res) -> {
 ```
 
 ## Servlet filters
-You can register [`Filter`](https://docs.oracle.com/javaee/7/api/javax/servlet/Filter.html) implementations by implementing a `StartupsHandler` as defined in the `AwsLambdaServletContainerHandler` class. The `onStartup` methods receives a reference to the current `ServletContext`.
+You can register [`Filter`](https://jakarta.ee/specifications/servlet/4.0/apidocs/javax/servlet/filter) implementations by implementing a `StartupsHandler` as defined in the `AwsLambdaServletContainerHandler` class. The `onStartup` methods receives a reference to the current `ServletContext`.
 
 ```java
 handler.onStartup(c -> {
@@ -177,7 +177,7 @@ LambdaContainerHandler.getContainerConfig().addCustomDomain("api.myserver.com");
 Unless the custom domain name is explicitly enabled, the `getServerName()` method of the `HttpServletRequest` object will return the default API Gateway domain.
 
 ## Request logging
-The Serverless Java Container library can log requests to the function's CloudWatch log stream. To format the log for each request, the library relies on implementations of the [`LogFormatter` interface](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/LogFormatter.java). By default, we include an implementation of the interface that generates [Apache combined logs](https://httpd.apache.org/docs/2.4/logs.html). The object is instantiated automatically by the servlet implementation of the library. You can override the formatter to create your own custom log lines using the `setLogFormatter( )` method of the `ContainerHandler` class of your choice.
+The Serverless Java Container library can log requests to the function's CloudWatch log stream. To format the log for each request, the library relies on implementations of the [`LogFormatter` interface](https://github.com/awslabs/aws-serverless-java-container/blob/main/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/LogFormatter.java). By default, we include an implementation of the interface that generates [Apache combined logs](https://httpd.apache.org/docs/2.4/logs.html). The object is instantiated automatically by the servlet implementation of the library. You can override the formatter to create your own custom log lines using the `setLogFormatter( )` method of the `ContainerHandler` class of your choice.
 
 ## Container configuration
 The library includes a `ContainerConfig` object. When the handler object is initialized, the config is set to its default values. You can change the configuration by retrieving the singleton config from the `LambdaContainerHandler` object.
@@ -202,6 +202,6 @@ The configuration variables are:
 * **`setDisableExceptionMapper`** - Disables exception mapping and allows exceptions thrown by the application to bubble up to the Lambda handler object. Defaults to **false**.
 
 ## Event translation
-To translate incoming events, the library declares two abstract classes: The [`RequestReader`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/RequestReader.java) and the [`ResponseWriter`](https://github.com/awslabs/aws-serverless-java-container/blob/master/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/internal/ResponseWriter.java). Both these classes use generic types for the input and output objects. Implementing libraries, such as the [Jersey one](https://github.com/awslabs/aws-serverless-java-container/tree/master/aws-serverless-java-container-jersey), extend these classes to support their types.
+To translate incoming events, the library declares two abstract classes: The [`RequestReader`](https://github.com/awslabs/aws-serverless-java-container/blob/main/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/RequestReader.java) and the [`ResponseWriter`](https://github.com/awslabs/aws-serverless-java-container/blob/main/aws-serverless-java-container-core/src/main/java/com/amazonaws/serverless/proxy/ResponseWriter.java). Both these classes use generic types for the input and output objects. Implementing libraries, such as the [Jersey one](https://github.com/awslabs/aws-serverless-java-container/tree/main/aws-serverless-java-container-jersey), extend these classes to support their types.
 
 Out of the box, the library supports [proxy integration events](http://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-set-up-simple-proxy.html#api-gateway-set-up-lambda-proxy-integration-on-proxy-resource). 

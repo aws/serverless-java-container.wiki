@@ -1,4 +1,4 @@
-You can use the `aws-serverless-java-container` library to run a [Spark](http://sparkjava.com/) application in AWS Lambda. You can use the library within your Lambda handler to proxy events to the Spark instance.
+You can use the `aws-serverless-java-container` library to run a [Spark](https://sparkjava.com/) application in AWS Lambda. You can use the library within your Lambda handler to proxy events to the Spark instance.
 
 In the repository we have included a [sample Spark application](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples/spark/pet-store) to get you started.
 
@@ -122,4 +122,4 @@ By default, Spark includes an embedded Jetty web server with web sockets support
 ```
 
 ## 4. Publish your Lambda function
-You can follow the instructions in [AWS Lambda's documentation](http://docs.aws.amazon.com/lambda/latest/dg/lambda-java-how-to-create-deployment-package.html) on how to package your function for deployment.
+You can follow the instructions in [AWS Lambda's documentation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-java-how-to-create-deployment-package.html) on how to package your function for deployment.

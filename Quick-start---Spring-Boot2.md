@@ -201,7 +201,7 @@ public class Pet {
 ````
 
 ## 4. Publish your Lambda function
-You can follow the instructions in [AWS Lambda's documentation](http://docs.aws.amazon.com/lambda/latest/dg/lambda-java-how-to-create-deployment-package.html) on how to package your function for deployment.
+You can follow the instructions in [AWS Lambda's documentation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-java-how-to-create-deployment-package.html) on how to package your function for deployment.
 
 # Spring profiles
 There are two ways to activate Spring Profiles (as defined with the `@Profile` annotation). We recommend using the static initializer that receives a list of profiles. The Serverless Java Container framework takes care of setting the profile and initializing the application at once.
@@ -222,7 +222,7 @@ public class StreamLambdaHandler implements RequestStreamHandler {
 }
 ```
 
-If you need to reload profiles at runtime, you can use the `SpringBootLambdaContainerHandler.activateSpringProfiles(String...)` method - **be aware that this operation causes the entire application context to reload, making the following request slower.** See [`@Profile` documentation](http://docs.spring.io/spring/docs/current/javadoc-api/org/springframework/context/annotation/Profile.html) for details.
+If you need to reload profiles at runtime, you can use the `SpringBootLambdaContainerHandler.activateSpringProfiles(String...)` method - **be aware that this operation causes the entire application context to reload, making the following request slower.** See [`@Profile` documentation](https://docs.spring.io/spring/docs/current/javadoc-api/org/springframework/context/annotation/Profile.html) for details.
 
 # Spring security
 [Spring Security](https://spring.io/projects/spring-security) is supported by Serverless Java Container. However, because of AWS Lambda's execution model, it is not possible to use the Servlet session to store values. To prevent Spring Security from using the session, configure the `SessionCreationPolicy` as `STATELESS` in the `ServerHttpSecurity` object.
