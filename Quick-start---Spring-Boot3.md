@@ -4,7 +4,7 @@ In the repository we have included a [sample Spring Boot application](https://gi
 
 > Serverless Java Container is tested against **Spring Boot version 3.0.6**.
 
-> As of version `2.0` of Serverless Java Container we also support **WebFlux** applications.
+> As of version `1.4` of Serverless Java Container we also support **WebFlux** applications.
 
 # Maven archetype
 You can quickly create a new serverless Spring Boot 3 application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-springboot3-archetype`:
