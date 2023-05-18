@@ -2,7 +2,7 @@
 
 You can use the `aws-serverless-java-container` library to run a Spring Boot application in AWS Lambda. You can use the library within your Lambda handler to load your Spring Boot application and proxy events to it.
 
-In the repository we have included a [sample Spring Boot application](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples/springboot/pet-store) to get you started.
+In the repository we have included a [sample Spring Boot application](https://github.com/awslabs/aws-serverless-java-container/tree/1.x/samples/springboot/pet-store) to get you started.
 
 # Maven archetype
 You can quickly create a new serverless Spring Boot application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-springboot-archetype`:

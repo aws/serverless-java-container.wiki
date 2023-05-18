@@ -1,8 +1,10 @@
+> :warning: **Sparks framework is no longer supported starting with version 2.0**: To continue using Sparks, you need to use Serverless Java Container 1.x.
+
 You can use the `aws-serverless-java-container` library to run a [Spark](https://sparkjava.com/) application in AWS Lambda. You can use the library within your Lambda handler to proxy events to the Spark instance.
 
-In the repository we have included a [sample Spark application](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples/spark/pet-store) to get you started.
+In the repository we have included a [sample Spark application](https://github.com/awslabs/aws-serverless-java-container/tree/1.x/samples/spark/pet-store) to get you started.
 
-> Serverless Java Container is tested against **Spark version 2.8.0** and above
+> Serverless Java Container 1.x is tested against **Spark version 2.8.0** and above
 
 # Maven archetype
 You can quickly create a new serverless Spark application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-spark-archetype`:

@@ -1,8 +1,9 @@
 You can use the `aws-serverless-java-container` library to run a JAX-RS Jersey application in AWS Lambda. You can use the library within your Lambda handler to load your Jersey application and proxy events to it.
 
-In the repository we have included a [sample Jersey application](https://github.com/awslabs/aws-serverless-java-container/tree/master/samples/jersey/pet-store) to get you started.
+In the repository we have included a [sample Jersey application](https://github.com/awslabs/aws-serverless-java-container/tree/main/samples/jersey/pet-store) to get you started.
 
-> Serverless Java Container is tested against **Jersey version 2.26** and above but currently not compatible with Jersey 3.x
+> The current version of the Serverless Java Container (2.x) supports applications using **Jersey 3.x** (with Jakarta EE platform 9 therefore using the `jakarta.*` namespace). For applications using Jersey 2.x (2.26 or higher), you need to use Serverless Java Container version 1.x.
+
 
 # Maven archetype
 You can quickly create a new serverless Jersey application using our Maven archetype. First, make sure [Maven](https://maven.apache.org/) is installed in your environment and available in your `PATH`. Next, using a terminal or your favorite IDE create a new application, the archetype `groupId` is `com.amazonaws.serverless.archetypes` and the `artifactId` is `aws-serverless-jersey-archetype`:
@@ -11,7 +12,7 @@ You can quickly create a new serverless Jersey application using our Maven arche
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-jersey-archetype \
-       -DarchetypeVersion=1.9
+       -DarchetypeVersion=2.0.0-M1
 ```
 
 The archetype sets up a new project that includes a `pom.xml` file as well as a `build.gradle` file. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; a `resource` package with a `/ping` resource; and a set of unit tests that exercise the application. 
@@ -27,7 +28,7 @@ The first step is to import the Jersey implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-jersey</artifactId>
-    <version>1.9</version>
+    <version>2.0.0-M1</version>
 </dependency>
 ```
 
