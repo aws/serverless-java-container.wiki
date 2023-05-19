@@ -1,4 +1,4 @@
-> :warning: **This page deals with Spring Boot 1.x, this is no longer supported starting with version 1.6**: Please use Spring Boot 2.x instead and follow [[the related documentation|Quick-start---Spring-Boot2]].
+> :warning: **This page deals with Spring Boot 1.x, this is no longer supported starting with version 1.6**: Please use Spring Boot 3.x instead and follow [[the related documentation|Quick-start---Spring-Boot3]].
 
 You can use the `aws-serverless-java-container` library to run a Spring Boot application in AWS Lambda. You can use the library within your Lambda handler to load your Spring Boot application and proxy events to it.
 
