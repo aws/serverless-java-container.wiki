@@ -11,7 +11,7 @@ You can quickly create a new serverless Struts2 application using our Maven arch
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-struts-archetype \
-       -DarchetypeVersion=1.9
+       -DarchetypeVersion=1.9.3
 ```
 
 The archetype sets up a new project that includes a `pom.xml` file as well as a `build.gradle` file. The generated code includes a `StreamLambdaHandler` class, the main entry point for AWS Lambda; a `resource` package with a `/ping` resource; and a set of unit tests that exercise the application. 
@@ -27,7 +27,7 @@ The first step is to import the Struts2 implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-struts</artifactId>
-    <version>1.9</version>
+    <version>1.9.3</version>
 </dependency>
 ```
 
