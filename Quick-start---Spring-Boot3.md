@@ -2,7 +2,7 @@ You can use the `aws-serverless-java-container` library to run a Spring Boot 3 a
 
 In the repository we have included a [sample Spring Boot application](https://github.com/awslabs/aws-serverless-java-container/tree/main/samples/springboot3/pet-store) to get you started.
 
-> Serverless Java Container is tested against **Spring Boot version 3.0.6, 3.0.7 and 3.1.0**.
+> Serverless Java Container is tested against **Spring Boot version 3.0.x and 3.1.x**.
 
 > As of version `1.4` of Serverless Java Container we also support **WebFlux** applications.
 
@@ -14,7 +14,7 @@ You can quickly create a new serverless Spring Boot 3 application using our Mave
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-springboot3-archetype \
-       -DarchetypeVersion=2.0.0-M1
+       -DarchetypeVersion=2.0.0-M2
 ```
 
 
@@ -31,7 +31,7 @@ The first step is to import the Spring implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-springboot3</artifactId>
-    <version>2.0.0-M1</version>
+    <version>2.0.0-M2</version>
 </dependency>
 ```
 
