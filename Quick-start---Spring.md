@@ -88,7 +88,7 @@ public class StreamLambdaHandler implements RequestStreamHandler {
         long startTime = Instant.now().toEpochMilli();
         handler = new SpringProxyHandlerBuilder()
                 .defaultProxy()
-                .asyncInit(startTime)
+                .asyncInit()
                 .configurationClasses(SlowAppConfig.class)
                 .buildAndInitialize();
     }
@@ -101,7 +101,7 @@ public class StreamLambdaHandler implements RequestStreamHandler {
 }
 ```
 
-The `SpringProxyHandlerBuilder` provides a method to pass the default initialization parameters to Serverless Java Container (`defaultProxy()`) as well as an `asyncInit(long startTime)` method that receives a `long` epoch time. In your sample constructor, the first thing we do is store a timestamp of the initialization time. The asynchronous initializer uses this timestamp to estimate how much time has already elapsed since AWS Lambda created the handler. For this reason, it's important to take this measurement as soon as possible in our constructor. The asynchronous initializer will start our Spring application context in a separate thread and return control back to AWS Lambda just before the 10 seconds timeout expires. Obviously, if your application takes less than 10 seconds to start we will return cotrol back to AWS Lambda right away. When Lambda sends the first event, Serverless Java Container will wait for the asynchronous initializer to complete its work before sending the event for processing. By default, Serverless Java Container will wait for an additional 10 seconds. You can change this using the `setInitializationTimeout` method of the `ContainerConfig` object.
+The `SpringProxyHandlerBuilder` provides a method to pass the default initialization parameters to Serverless Java Container (`defaultProxy()`) as well as an `asyncInit()` method. In your sample constructor, the first thing we do is store a timestamp of the initialization time. The asynchronous initializer uses this timestamp to estimate how much time has already elapsed since AWS Lambda created the handler. For this reason, it's important to take this measurement as soon as possible in our constructor. The asynchronous initializer will start our Spring application context in a separate thread and return control back to AWS Lambda just before the 10 seconds timeout expires. Obviously, if your application takes less than 10 seconds to start we will return control back to AWS Lambda right away. When Lambda sends the first event, Serverless Java Container will wait for the asynchronous initializer to complete its work before sending the event for processing. By default, Serverless Java Container will wait for an additional 10 seconds. You can change this using the `setInitializationTimeout` method of the `ContainerConfig` object. To allow changing the configuration without the need to recompile there is also a system property AWS_SERVERLESS_JAVA_CONTAINER_MAX_INIT_TIMEOUT that you can use to modify it. An additional system property AWS_SERVERLESS_JAVA_CONTAINER_INIT_GRACE_TIME helps to increase the standard grace time of 150ms which is subtracted from the 10 seconds (for some applications a higher value may be necessary).
 
 # Spring profiles
 There are two ways to activate Spring Profiles (as defined with the `@Profile` annotation). We recommend using the static initializer that receives a list of profiles. The Serverless Java Container framework takes care of setting the profile and initializing the application at once.
