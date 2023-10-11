@@ -149,7 +149,12 @@ The `SpringBootProxyHandlerBuilder` provides a method to pass the default initia
 The Spring archetypes and samples include a `@Bean` that returns a `HandlerExceptionResolver` in the `@Application` class to improve Spring start time. By default, the `handlerExceptionResolver()` method supersedes custom `@ControllerAdvice` classes. To use your own custom class you must first remove the `handlerExceptionResolver()` from the `@Application` class.
 
 # Optimizing cold start times
-Spring relies heavily on introspection to discover resources, beans, and wire your application together. Introspection can be CPU-intensive and contributes to the cold start time of a Java application. There are a number of optimization we can make in our Spring application to minimize cold start times in Lambda.
+Spring relies heavily on introspection to discover resources, beans, and wire your application together. Introspection can be CPU-intensive and contributes to the cold start time of a Java application. There are a number of optimization we can make to minimize cold start times in Lambda.
+
+## Activate Lambda SnapStart
+In November 2022, AWS Lambda launched Lambda SnapStart to improve startup performance for latency-sensitive applications by up to 10x at no extra cost, typically with no changes to your function code. For more info, please check the official documentation [here](https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html)
+
+Inside our Spring application:
 
 ## Static handlers
 In our examples above, the `SpringLambdaContainerHandler` is declared as a static variable in the `RequestStreamHandler` implementation and initialized in a static block. This means Lambda executes the code as it starts the JVM, giving you better performance out of the gate.
@@ -197,6 +202,7 @@ public class Pet {
   }
 }
 ````
+In November 2022, AWS Lambda launched Snapstart
 
 ## 4. Publish your Lambda function
 You can follow the instructions in [AWS Lambda's documentation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-java-how-to-create-deployment-package.html) on how to package your function for deployment.
