@@ -154,8 +154,6 @@ Spring relies heavily on introspection to discover resources, beans, and wire yo
 ## Activate Lambda SnapStart
 In November 2022, AWS Lambda launched Lambda SnapStart to improve startup performance for latency-sensitive applications by up to 10x at no extra cost, typically with no changes to your function code. For more info, please check the official documentation [here](https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html)
 
-Inside our Spring application:
-
 ## Static handlers
 In our examples above, the `SpringLambdaContainerHandler` is declared as a static variable in the `RequestStreamHandler` implementation and initialized in a static block. This means Lambda executes the code as it starts the JVM, giving you better performance out of the gate.
 
