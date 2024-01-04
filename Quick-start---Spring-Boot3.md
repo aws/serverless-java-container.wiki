@@ -119,6 +119,9 @@ By default, Spring Boot projects include the `spring-boot-maven-plugin` and an e
     </plugins>
 ```
 
+## 4. Publish your Lambda function
+You can follow the instructions in [AWS Lambda's documentation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-java-how-to-create-deployment-package.html) on how to package your function for deployment.
+
 # Asynchronous initialization
 Spring Boot 3 applications can be slow to start, particularly if they discover and initialize a lot of components. In the example above, we recommend using a static block or the constructor of your `RequestStreamHandler` class to initialize the framework to take advantage of the higher CPU available in AWS Lambda during the initialization phase. However, AWS Lambda limits the initialization phase to **10 seconds**. If you application takes longer than 10 seconds to start, AWS Lambda will assume the sandbox is dead and attempt to start a new one. To make the most of the 10 seconds available in the initialization, and still return control back to the Lambda runtime in a timely fashion, we support asynchronous initialization:
 
@@ -201,8 +204,6 @@ public class Pet {
 }
 ````
 
-## Publish your Lambda function
-You can follow the instructions in [AWS Lambda's documentation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-java-how-to-create-deployment-package.html) on how to package your function for deployment.
 
 # Spring profiles
 There are two ways to activate Spring Profiles (as defined with the `@Profile` annotation). We recommend using the static initializer that receives a list of profiles. The Serverless Java Container framework takes care of setting the profile and initializing the application at once.
