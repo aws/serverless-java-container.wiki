@@ -16,7 +16,7 @@ You can quickly create a new serverless Spring Boot 2 application using our Mave
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-springboot2-archetype \
-       -DarchetypeVersion=1.9.1
+       -DarchetypeVersion=1.9.4
 ```
 
 
@@ -33,7 +33,7 @@ The first step is to import the Spring implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-springboot2</artifactId>
-    <version>1.9.1</version>
+    <version>1.9.4</version>
 </dependency>
 ```
 
