@@ -14,7 +14,7 @@ You can quickly create a new serverless Spring Boot 3 application using our Mave
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-springboot3-archetype \
-       -DarchetypeVersion=2.0.0-M2
+       -DarchetypeVersion=2.0.0
 ```
 
 
@@ -31,7 +31,7 @@ The first step is to import the Spring implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-springboot3</artifactId>
-    <version>2.0.0-M2</version>
+    <version>2.0.0</version>
 </dependency>
 ```
 
@@ -96,7 +96,7 @@ By default, Spring Boot projects include the `spring-boot-maven-plugin` and an e
         <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-shade-plugin</artifactId>
-            <version>3.4.1</version>
+            <version>3.5.1</version>
             <configuration>
                 <createDependencyReducedPom>false</createDependencyReducedPom>
             </configuration>
