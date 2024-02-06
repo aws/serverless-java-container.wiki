@@ -55,7 +55,7 @@ The [samples](https://github.com/awslabs/aws-serverless-java-container/tree/main
 * Using a shell, navigate to the folder for the sample application
 
 ```bash
-$ cd ~/library-folder/samples/spark/pet-store
+$ cd ~/library-folder/samples/springboot3/pet-store
 ```
 
 * In the root folder of the application, run the build command to compile the code and prepare a deployment package for AWS Lambda
@@ -84,7 +84,7 @@ $ curl https://xxxxxxxxxx.execute-api.us-west-2.amazonaws.com/pets
 ```
 
 ## Asynchronous initialization
-Since version 1.4 of the framework, we have added the ability to initialize the frameworks in a background thread to avoid exceeding Lambda's cold start maximum time (10 seconds). To initialize the framework asynchronously, you can use the `HandlerBuilder` object with an `AsyncInitializationWrapper`:
+Since version 1.4 of the framework, we have added the ability to initialize the frameworks in a background thread to avoid exceeding Lambda's cold start maximum time (10 seconds). As of version 2.0.0 this will be automatically in for on-demand mode (not for provisioned concurrency and SnapStart). To initialize the framework asynchronously for older versions, you can use the `HandlerBuilder` object with an `AsyncInitializationWrapper`:
 
 ```java
 SpringBootLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler =
