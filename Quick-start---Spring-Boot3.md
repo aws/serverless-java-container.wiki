@@ -223,3 +223,6 @@ public class SecurityConfig
     }
 }
 ```
+
+# GraalVM Native Image support
+[Spring Boot 3 supports GraalVM Native Images](https://docs.spring.io/spring-boot/docs/current/reference/html/native-image.html). AWS Serverless Java Container brings the necessary configurations for Spring's Ahead-of-Time Processing. Please see the [Petstore native sample](https://github.com/aws/serverless-java-container/tree/main/samples/springboot3/pet-store-native) on how to apply it to your application.
