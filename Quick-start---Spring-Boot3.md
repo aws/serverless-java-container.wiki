@@ -40,7 +40,9 @@ This will automatically also import the `aws-serverless-java-container-core` and
 Dependency injection with Spring can have a significant impact on your function's cold start time. To address this, you can include the `spring-context-indexer` dependency to generate a [list of candidate components at compile time](https://docs.spring.io/spring/docs/current/spring-framework-reference/core.html#beans-scanning-index).
 
 ## 2. Create the Lambda handler
-In your application package declare a new class that implements Lambda's `RequestStreamHandler` interface. If you have configured API Gateway with a proxy integration, you can use the built-in POJOs `AwsProxyRequest` and `AwsProxyResponse`.
+For Spring Boot you can use the existing `com.amazonaws.serverless.proxy.spring.SpringDelegatingLambdaContainerHandler` and configure an [environment variable](https://docs.aws.amazon.com/lambda/latest/dg/env_variables.html) named MAIN_CLASS to let the generic handler know where to find your original application main class, which is usually annotated with @SpringBootApplication.
+
+If you want to add additional functionality, you can also declare a new class in your application package that implements Lambda's `RequestStreamHandler` interface. If you have configured API Gateway with a proxy integration, you can use the built-in POJOs `AwsProxyRequest` and `AwsProxyResponse`.
 
 The next step is to declare the container handler object. The library exposes a utility static method that configures a `SpringBootLambdaContainerHandler` object for AWS proxy events. The method receives a class annotated with Spring Boot's `@SpringBootApplication`. The object should be declared as a class property and be static. By doing this, Lambda will re-use the instance for subsequent requests. 
 
@@ -123,29 +125,9 @@ By default, Spring Boot projects include the `spring-boot-maven-plugin` and an e
 You can follow the instructions in [AWS Lambda's documentation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-java-how-to-create-deployment-package.html) on how to package your function for deployment.
 
 # Asynchronous initialization
-Spring Boot 3 applications can be slow to start, particularly if they discover and initialize a lot of components. In the example above, we recommend using a static block or the constructor of your `RequestStreamHandler` class to initialize the framework to take advantage of the higher CPU available in AWS Lambda during the initialization phase. However, AWS Lambda limits the initialization phase to **10 seconds**. If you application takes longer than 10 seconds to start, AWS Lambda will assume the sandbox is dead and attempt to start a new one. To make the most of the 10 seconds available in the initialization, and still return control back to the Lambda runtime in a timely fashion, we support asynchronous initialization:
+Spring Boot 3 applications can be slow to start, particularly if they discover and initialize a lot of components. In the example above, we recommend using a static block or the constructor of your `RequestStreamHandler` class to initialize the framework to take advantage of the higher CPU available in AWS Lambda during the initialization phase. However, AWS Lambda limits the initialization phase to **10 seconds**. If your application takes longer than 10 seconds to start, AWS Lambda will assume the sandbox is dead and attempt to start a new one. To make the most of the 10 seconds available in the initialization, and still return control back to the Lambda runtime in a timely fashion, we support asynchronous initialization.
 
-```java
-public class StreamLambdaHandler implements RequestStreamHandler {
-    private SpringBootLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler;
-    
-    public StreamLambdaHandler() throws ContainerInitializationException {
-        handler = new SpringBootProxyHandlerBuilder()
-                .defaultProxy()
-                .asyncInit()
-                .springBootApplication(SlowApplication.class)
-                .buildAndInitialize();
-    }
-
-    @Override
-    public void handleRequest(InputStream inputStream, OutputStream outputStream, Context context)
-            throws IOException {
-        handler.proxyStream(inputStream, outputStream, context);
-    }
-}
-```
-
-The `SpringBootProxyHandlerBuilder` provides a method to pass the default initialization parameters to Serverless Java Container (`defaultProxy()`) as well as an `asyncInit()` method. The asynchronous initializer retrieves the JVM startup time to estimate how much time has already elapsed since AWS Lambda created the handler. The asynchronous initializer will start our Spring Boot application context in a separate thread and return control back to AWS Lambda just before the 10 seconds timeout expires. Obviously, if your application takes less than 10 seconds to start we will return control back to AWS Lambda right away. When Lambda sends the first event, Serverless Java Container will wait for the asynchronous initializer to complete its work before sending the event for processing. By default, Serverless Java Container will wait for an additional 10 seconds. You can change this using the `setInitializationTimeout` method of the `ContainerConfig` object. To allow changing the configuration without the need to recompile there is also a system property `AWS_SERVERLESS_JAVA_CONTAINER_MAX_INIT_TIMEOUT` that you can use to modify it. An additional system property `AWS_SERVERLESS_JAVA_CONTAINER_INIT_GRACE_TIME` helps to increase the standard grace time of 150ms which is subtracted from the 10 seconds (for some applications a higher value may be necessary).
+The asynchronous initializer retrieves the JVM startup time to estimate how much time has already elapsed since AWS Lambda created the handler. The asynchronous initializer will start our Spring Boot application context in a separate thread and return control back to AWS Lambda just before the 10 seconds timeout expires. Obviously, if your application takes less than 10 seconds to start we will return control back to AWS Lambda right away. When Lambda sends the first event, Serverless Java Container will wait for the asynchronous initializer to complete its work before sending the event for processing. By default, Serverless Java Container will wait for an additional 10 seconds. You can change this using the `setInitializationTimeout` method of the `ContainerConfig` object. To allow changing the configuration without the need to recompile there is also a system property `AWS_SERVERLESS_JAVA_CONTAINER_MAX_INIT_TIMEOUT` that you can use to modify it. An additional system property `AWS_SERVERLESS_JAVA_CONTAINER_INIT_GRACE_TIME` helps to increase the standard grace time of 150ms which is subtracted from the 10 seconds (for some applications a higher value may be necessary).
 
 
 # Custom `@ControllerAdvice` classes
