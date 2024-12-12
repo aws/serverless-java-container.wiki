@@ -96,7 +96,7 @@ SpringBootLambdaContainerHandler<AwsProxyRequest, AwsProxyResponse> handler =
                     .buildAndInitialize();
 ```
 
-Starting the handler in this way will cause this library to create a background thread and call the initialize method of the framework in the background thread. If the 10 seconds timeout expires and the framework has not completed its initialization, this library returns control to Lambda and continue waiting inside the handler method when it receives the first event. By default, the library will wait for up to **20 seconds** for the initialization to complete - 10 seconds of Lamnda init time + 10 seconds inside the handler method. You can customize this timeout using the `ContainerConfig` object.
+Starting the handler in this way will cause this library to create a background thread and call the initialize method of the framework in the background thread. If the 10 seconds timeout expires and the framework has not completed its initialization, this library returns control to Lambda and continue waiting inside the handler method when it receives the first event. By default, the library will wait for up to **20 seconds** for the initialization to complete - 10 seconds of Lambda init time + 10 seconds inside the handler method. You can customize this timeout using the `ContainerConfig` object.
 
 ```java
 // set the initialization timeout to 29 seconds
