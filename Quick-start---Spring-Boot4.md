@@ -14,7 +14,7 @@ You can quickly create a new serverless Spring Boot 4 application using our Mave
 mvn archetype:generate -DgroupId=my.service -DartifactId=my-service -Dversion=1.0-SNAPSHOT \
        -DarchetypeGroupId=com.amazonaws.serverless.archetypes \
        -DarchetypeArtifactId=aws-serverless-springboot4-archetype \
-       -DarchetypeVersion=3.0.0-SNAPSHOT
+       -DarchetypeVersion=3.0.0
 ```
 
 
@@ -31,7 +31,7 @@ The first step is to import the Spring implementation of the library:
 <dependency>
     <groupId>com.amazonaws.serverless</groupId>
     <artifactId>aws-serverless-java-container-springboot4</artifactId>
-    <version>3.0.0-SNAPSHOT</version>
+    <version>3.0.0</version>
 </dependency>
 ```
 
